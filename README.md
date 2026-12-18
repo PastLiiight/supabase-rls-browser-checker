@@ -65,7 +65,7 @@ Want these checks running automatically before every commit and pull request wit
 
 Launching a Lovable, Cursor, Bolt, or Next.js + Supabase + Stripe app and need full staging RLS JWT isolation tests (anon vs User A vs User B), raw-body webhook replay verification, and a clean reviewable PR in 72 hours?
 
-- **72-Hour AI-App Production Hardening Rescue:** https://pastlight.dev/ai-rescue.html
+- **72-Hour AI-App Production Hardening & Enterprise Self-Hosted MCP:** https://pastlight.dev/ai-rescue.html — fixed-scope `$490` security/MCP audit, `$1,800–$3,500` self-hosted **Streamable HTTP + OAuth + Audit Log Docker MCP** container delivery, and air-gapped team offline licensing (zero production data access; full catalog at https://pastlight.dev/).
 - **Companion Free Zero-Upload Tools:**
   - AI Search & AI Shopping Citation Checker: https://pastlight.dev/ai-check.html
   - ADA Title II & PDF/UA Accessibility Checker: https://pastlight.dev/pdf-check.html
