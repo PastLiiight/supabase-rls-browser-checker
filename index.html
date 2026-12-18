@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Free Supabase RLS, Postgres Migration &amp; AI-App Security Checker (Zero-Upload Local) — Past Light</title>
+<meta name="description" content="Free instant 100% browser-local Supabase RLS, Postgres SQL migration lock, .env secret leak, and Stripe webhook security checker for Lovable, Cursor, Bolt, v0, and Next.js apps. Zero bytes uploaded — generates tailored hardening SQL and config patches in 1ms." />
+<link rel="canonical" href="https://pastlight.dev/rls-check.html" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141414'/%3E%3Crect x='7' y='8' width='3' height='16' rx='1' fill='%23F0415E'/%3E%3Crect x='13' y='15' width='12' height='2' fill='%237CB0EE'/%3E%3C/svg%3E" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Past Light" />
+<meta property="og:title" content="Free Zero-Upload Supabase RLS, SQL Migration &amp; AI-App Security Checker" />
+<meta property="og:description" content="Audit Lovable, Cursor, Bolt &amp; Next.js SQL schemas, .env configs, and Stripe webhook routes 100% locally in your browser. Zero uploads, instant copyable SQL hardening patches." />
+<meta property="og:url" content="https://pastlight.dev/rls-check.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Free Zero-Upload Supabase RLS &amp; AI-App Security Checker — Past Light" />
+<meta name="twitter:description" content="Catch missing ENABLE ROW LEVEL SECURITY, USING (true), exposed service_role keys, locking indexes, and unverified Stripe webhooks in 1ms with zero server uploads." />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Past Light Zero-Upload Supabase RLS & AI-App Security Checker",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web Browser",
+  "url": "https://pastlight.dev/rls-check.html",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "100% client-side static security checker for Supabase Postgres RLS policies, SQL migrations, NEXT_PUBLIC/VITE client secrets, source maps, and Stripe/API webhook handlers."
+}
+</script>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("pl_theme");
+    if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    var q = new URLSearchParams(window.location.search).get("lang");
+    var l = (q === "zh" || q === "en") ? q : localStorage.getItem("pl_lang");
+    if (l === "zh" || l === "en") {
+      document.documentElement.setAttribute("data-lang", l);
+      document.documentElement.setAttribute("lang", l === "zh" ? "zh-CN" : "en");
+    } else {
+      document.documentElement.setAttribute("data-lang", "en");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-lang", "en");
+  }
+})();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F3F1ED;
+    --surface: #FFFFFF;
+    --trough: #ECE9E2;
+    --ink: #141414;
+    --muted: #4E4E4E;
+    --subtle: #686868;
+    --ink-line: rgba(20, 20, 20, 0.22);
+    --hairline: rgba(20, 20, 20, 0.09);
+    --blue-axis: rgba(18, 60, 112, 0.44);
+    --blue-tick: #123C70;
+    --blue-notch: rgba(18, 60, 112, 0.46);
+    --accent: #C72043;
+    --shadow-lift: 0 10px 26px -12px rgba(17, 15, 12, 0.09), 0 1px 3px rgba(17, 15, 12, 0.05);
+    --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #141414;
+      --surface: #1E1E1E;
+      --trough: #191919;
+      --ink: #EEEEEE;
+      --muted: #B4B4B4;
+      --subtle: #8C8C8C;
+      --ink-line: rgba(238, 238, 238, 0.24);
+      --hairline: rgba(238, 238, 238, 0.09);
+      --blue-axis: rgba(124, 176, 238, 0.36);
+      --blue-tick: #7CB0EE;
+      --blue-notch: rgba(124, 176, 238, 0.44);
+      --accent: #F0415E;
+      --shadow-lift: 0 12px 28px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #141414;
+    --surface: #1E1E1E;
+    --trough: #191919;
+    --ink: #EEEEEE;
+    --muted: #B4B4B4;
+    --subtle: #8C8C8C;
+    --ink-line: rgba(238, 238, 238, 0.24);
+    --hairline: rgba(238, 238, 238, 0.09);
+    --blue-axis: rgba(124, 176, 238, 0.36);
+    --blue-tick: #7CB0EE;
+    --blue-notch: rgba(124, 176, 238, 0.44);
+    --accent: #F0415E;
+    --shadow-lift: 0 12px 28px -10px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  :root[data-lang="en"] [data-zh] { display: none !important; }
+  :root[data-lang="zh"] [data-en] { display: none !important; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--ink-line); border-radius: 3px; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -96px;
+    z-index: 999;
+    background: var(--ink);
+    color: var(--surface);
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 2px solid var(--accent);
+  }
+  .skip-link:focus,
+  .skip-link:focus-visible {
+    top: 12px;
+    color: var(--surface);
+    border-bottom: 2px solid var(--accent);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 40px 24px 72px; }
+  header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 18px;
+    margin-bottom: 32px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+    user-select: none;
+    border-bottom: none;
+  }
+  .brand:hover { color: var(--ink); border-bottom: none; }
+  .brand::before {
+    content: "";
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+  nav { display: flex; align-items: center; gap: 12px; font-size: 13px; user-select: none; flex-wrap: wrap; }
+  .nav-notch {
+    width: 1px;
+    height: 10px;
+    background: var(--blue-notch);
+    transform: skewX(-16deg);
+    pointer-events: none;
+  }
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink-line);
+    transition: color 120ms var(--ease), border-color 120ms var(--ease);
+  }
+  a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  a.nav-active { border-bottom: 2px solid var(--accent); font-weight: 600; }
+  .lang-switch {
+    display: inline-flex;
+    background: var(--trough);
+    border-radius: 4px;
+    padding: 2px;
+    gap: 2px;
+    user-select: none;
+  }
+  .lang-btn {
+    appearance: none;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 2px 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: color 120ms var(--ease), border-color 120ms var(--ease), background-color 120ms var(--ease);
+  }
+  .lang-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    border-radius: 3px 3px 0 0;
+    font-weight: 600;
+  }
+  .theme-btn {
+    appearance: none;
+    background: var(--trough);
+    color: var(--ink);
+    border: 0;
+    border-bottom: 1px solid var(--ink-line);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: color 120ms var(--ease), border-color 120ms var(--ease);
+  }
+  .theme-btn:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .caliper-horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--blue-axis);
+    pointer-events: none;
+  }
+  .caliper-horizon::before,
+  .caliper-horizon::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    width: 1px;
+    height: 5px;
+    background: var(--blue-tick);
+  }
+  .caliper-horizon::before { left: 0; }
+  .caliper-horizon::after { right: 0; }
+  .caliper-origin {
+    position: absolute;
+    left: 0;
+    top: -0.5px;
+    width: 22px;
+    height: 2px;
+    background: var(--blue-tick);
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+  h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 12px; max-width: 890px; }
+  .lead { color: var(--muted); font-size: 15px; max-width: 810px; margin-bottom: 20px; }
+  .privacy-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--surface);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    box-shadow: var(--shadow-lift);
+    padding: 13px 18px;
+    margin-bottom: 22px;
+    font-size: 13.5px;
+  }
+  .privacy-strip strong { color: var(--ink); }
+  .privacy-strip span { color: var(--muted); }
+  .privacy-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--trough);
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .sheet {
+    position: relative;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lift);
+    padding: 24px 26px 26px;
+    margin-bottom: 22px;
+  }
+  .sheet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  h2 { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+  .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); user-select: none; }
+  .pl-step-divider {
+    display: flex;
+    align-items: flex-end;
+    height: 8px;
+    margin: 0 0 18px;
+    user-select: none;
+    pointer-events: none;
+  }
+  .pl-step-cap { flex: 0 0 58px; display: block; }
+  .pl-step-cap path { stroke: var(--blue-tick); }
+  .pl-step-line {
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--blue-tick) 0%, var(--blue-axis) 58%, transparent 100%);
+  }
+  .pl-step-end { flex: 0 0 1px; height: 4px; background: var(--blue-notch); }
+  .sample-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sample-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    user-select: none;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--trough);
+    color: var(--muted);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 4px 4px 0 0;
+    padding: 7px 13px;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color 105ms var(--ease), border-color 105ms var(--ease), background-color 105ms var(--ease);
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    background: var(--bg);
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-line);
+    display: inline-block;
+  }
+  .tab-btn.has-data .tab-dot { background: var(--ink); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .input-hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .code-input {
+    width: 100%;
+    min-height: 175px;
+    background: var(--trough);
+    color: var(--ink);
+    border: 0;
+    border-bottom: 1.5px solid var(--ink-line);
+    border-radius: 4px 4px 0 0;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.52;
+    resize: vertical;
+    transition: border-color 120ms var(--ease);
+  }
+  .code-input:focus { border-bottom-color: var(--accent); }
+  .scan-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    appearance: none;
+    background: var(--ink);
+    color: var(--surface);
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 5px 5px 0;
+    padding: 10px 18px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 120ms var(--ease);
+  }
+  .btn-primary:hover { opacity: 0.9; color: var(--surface); border-bottom: none; }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    appearance: none;
+    background: var(--trough);
+    color: var(--ink);
+    border: 0;
+    border-left: 2px solid var(--ink-line);
+    border-radius: 0 5px 5px 0;
+    padding: 9px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: color 120ms var(--ease), border-color 120ms var(--ease);
+  }
+  .btn-secondary:hover { color: var(--accent); border-left-color: var(--accent); border-bottom: none; }
+  .scan-error {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    min-height: 18px;
+  }
+  .results-area[hidden] { display: none; }
+  .score-hero {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 720px) {
+    .score-hero { grid-template-columns: 1fr; }
+  }
+  .ring-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--trough);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .ring-svg { width: 124px; height: 124px; display: block; }
+  .ring-track { fill: none; stroke: var(--hairline); stroke-width: 9; }
+  .ring-arc {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 9;
+    stroke-linecap: butt;
+    transform: rotate(-90deg);
+    transform-origin: 62px 62px;
+    transition: stroke-dashoffset 240ms var(--ease), stroke 180ms var(--ease);
+  }
+  .ring-score {
+    font-family: var(--mono);
+    font-size: 27px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+  .ring-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--muted);
+  }
+  .ring-grade {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 660px) {
+    .pillars-grid { grid-template-columns: 1fr; }
+  }
+  .pillar-card {
+    background: var(--trough);
+    border-radius: 6px;
+    padding: 13px 15px;
+  }
+  .pillar-card.focal {
+    background: var(--bg);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+  }
+  .pillar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .pillar-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .pillar-score {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pillar-bar {
+    height: 3px;
+    background: var(--hairline);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .pillar-bar-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 220ms var(--ease);
+  }
+  .pillar-card.focal .pillar-bar-fill { background: var(--accent); }
+  .pillar-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .c-pass { color: var(--ink); }
+  .c-warn { color: var(--muted); }
+  .c-fail { color: var(--accent); }
+  .table-wrap { overflow-x: auto; margin-bottom: 18px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--blue-axis);
+    white-space: nowrap;
+  }
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--muted);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  .rule-code {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    display: block;
+  }
+  .rule-title { font-weight: 600; color: var(--ink); display: block; font-size: 12.5px; }
+  .rule-pillar { font-family: var(--mono); font-size: 10.5px; color: var(--subtle); }
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .pill-fail { color: var(--accent); background: rgba(199, 32, 67, 0.11); border: 1px solid var(--accent); }
+  .pill-warn { color: var(--ink); background: var(--trough); border: 1px solid var(--ink-line); }
+  .pill-pass { color: var(--ink); background: transparent; border: 1px solid var(--blue-axis); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .patch-box {
+    background: var(--trough);
+    border-left: 2.5px solid var(--blue-tick);
+    border-radius: 0 6px 6px 0;
+    padding: 15px 17px;
+    margin-bottom: 14px;
+  }
+  .patch-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .patch-pre {
+    background: var(--bg);
+    color: var(--ink);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    overflow-x: auto;
+    max-height: 320px;
+    user-select: text;
+    white-space: pre;
+  }
+  .telemetry-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+  .tool-card {
+    background: var(--trough);
+    border-radius: 6px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tool-card::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 2px;
+    background: var(--blue-tick);
+  }
+  .tool-card p { font-size: 13px; color: var(--muted); margin: 0; }
+  .tool-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .boundary-band {
+    background: var(--trough);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 13.5px;
+  }
+  .boundary-band strong { display: block; color: var(--ink); margin-bottom: 3px; }
+  .boundary-band p { color: var(--muted); margin: 0; }
+  .cta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .cta-tier {
+    background: var(--trough);
+    border-radius: 6px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cta-tier.featured {
+    background: var(--bg);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+  }
+  .cta-tier-name { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+  .cta-tier-price { font-size: 21px; font-weight: 700; color: var(--ink); margin: 2px 0 4px; }
+  .cta-tier-desc { font-size: 13px; color: var(--muted); }
+  .tier-pick {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--ink-line);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 0;
+    width: fit-content;
+    cursor: pointer;
+  }
+  .tier-pick:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  label { font-family: var(--mono); font-size: 12px; color: var(--ink); user-select: none; }
+  input[type="text"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--trough);
+    color: var(--ink);
+    border: 0;
+    border-bottom: 1.5px solid var(--ink-line);
+    border-radius: 4px 4px 0 0;
+    padding: 10px 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    transition: border-color 120ms var(--ease);
+  }
+  input:focus,
+  select:focus,
+  textarea:focus { border-bottom-color: var(--accent); }
+  textarea.notes-input { resize: vertical; min-height: 84px; font-family: var(--mono); font-size: 12px; }
+  .auth-box {
+    background: var(--trough);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 15px;
+    margin: 12px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .check-item {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-item input { accent-color: var(--accent); width: 15px; height: 15px; margin-top: 3px; cursor: pointer; flex: 0 0 15px; }
+  .legal-reminder {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline);
+  }
+  .form-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .status-msg { font-family: var(--mono); font-size: 12px; color: var(--accent); min-height: 18px; margin-bottom: 10px; }
+  footer {
+    position: relative;
+    margin-top: 36px;
+    padding-top: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer .caliper-horizon { top: 0; bottom: auto; }
+  .footer-links { display: inline-flex; align-items: center; gap: 11px; flex-wrap: wrap; user-select: none; }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-en>Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-zh>跳转到主内容</a>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://pastlight.dev/">Past Light</a>
+      <nav aria-label="Primary navigation">
+        <a class="nav-active" href="https://pastlight.dev/rls-check.html" data-en>Free RLS Checker</a>
+        <a class="nav-active" href="https://pastlight.dev/rls-check.html" data-zh>免费 RLS 体检</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/ai-rescue.html" data-en>72h AI Rescue</a>
+        <a href="https://pastlight.dev/ai-rescue.html" data-zh>72h 加固救急</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/ai-check.html" data-en>AI Citation Check</a>
+        <a href="https://pastlight.dev/ai-check.html" data-zh>AI 引用体检</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/pdf-check.html" data-en>PDF Checker</a>
+        <a href="https://pastlight.dev/pdf-check.html" data-zh>PDF 体检</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://plugins.jetbrains.com/vendor/past-light" target="_blank" rel="noopener noreferrer">JetBrains</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn" id="btnEn" data-set-lang="en">EN</button>
+          <button type="button" class="lang-btn" id="btnZh" data-set-lang="zh">中文</button>
+        </div>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <button type="button" class="theme-btn" id="themeToggle" aria-label="Toggle color theme">Theme</button>
+      </nav>
+      <div class="caliper-horizon" aria-hidden="true"><span class="caliper-origin"></span></div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <div class="kicker" data-en>Free Zero-Upload Tool · Lovable, Cursor, Bolt, v0, Next.js &amp; Supabase Security Pre-Check</div>
+      <div class="kicker" data-zh>免费零上传工具 · Lovable / Cursor / Bolt / Next.js 与 Supabase 生产安全快检</div>
+
+      <h1 data-en>Supabase RLS, Postgres Migration &amp; AI-App Security Checker — 100% inside your browser.</h1>
+      <h1 data-zh>免费 Supabase RLS、SQL 迁移与 AI 应用安全体检 —— 100% 浏览器本地运行，零字节上传。</h1>
+
+      <p class="lead" data-en>Paste SQL migrations, .env/Next.js configs, or API/Stripe webhook handlers to catch missing ENABLE ROW LEVEL SECURITY, wildcard USING (true) policies, table-locking indexes, SECURITY DEFINER view bypasses, leaked NEXT_PUBLIC/VITE keys, and unverified billing webhooks in 1ms — with an instant copyable hardening patch.</p>
+      <p class="lead" data-zh>粘贴 SQL 迁移脚本、前端配置或 Stripe/API 接口代码，1 毫秒内在浏览器本地查出缺失行级安全（RLS）、宽松 USING (true) 策略、锁表索引、视图越权、客户端泄漏 service_role 密钥及未验签支付回调，并自动生成可直接执行的加固 SQL 与配置补丁。</p>
+
+      <div class="privacy-strip">
+        <div>
+          <strong data-en>Zero-Upload Secret-Safe Guarantee:</strong>
+          <strong data-zh>零上传密钥零外泄承诺：</strong>
+          <span data-en>Every rule runs locally in browser RAM with zero server calls. Detected tokens are automatically masked — never echo or submit live production keys.</span>
+          <span data-zh>所有规则均在浏览器内存离线执行，零外部请求；命中密钥自动脱敏打码，切勿向任何网站提交真实生产明文密钥。</span>
+        </div>
+        <div class="privacy-pill" data-en>UPLOADED: 0 BYTES · 1MS LOCAL</div>
+        <div class="privacy-pill" data-zh>已上传字节：0 B · 本地 1ms</div>
+      </div>
+
+      <section class="sheet" id="checker-inputs">
+        <div class="sheet-head">
+          <h2 data-en>1. Paste Schema, Config &amp; Route Snippets — or Load a 1-Click Sample</h2>
+          <h2 data-zh>1. 粘贴 SQL 迁移、配置与接口代码 —— 或一键加载对比样例</h2>
+          <span class="meta" data-en>12 deterministic security &amp; lock rules · Zero external dependencies</span>
+          <span class="meta" data-zh>12 项确定性安全与锁表规则 · 零外部依赖</span>
+        </div>
+        <div class="pl-step-divider" aria-hidden="true">
+          <svg class="pl-step-cap" width="58" height="8" viewBox="0 0 58 8" fill="none"><path d="M1 1V7M4.5 2V6M4.5 2.5H34L39 7.5H58" stroke-width="1"/></svg>
+          <span class="pl-step-line"></span>
+          <span class="pl-step-end"></span>
+        </div>
+
+        <div class="sample-bar">
+          <div class="sample-btns">
+            <button type="button" class="btn-secondary" id="sampleFailBtn">
+              <span data-en>Load Vulnerable AI-App Sample</span>
+              <span data-zh>一键试跑：高危 AI 原型样例（&lt;25 分）</span>
+            </button>
+            <button type="button" class="btn-secondary" id="samplePassBtn">
+              <span data-en>Load Hardened Production Sample</span>
+              <span data-zh>一键试跑：生产加固标杆样例（≥95 分）</span>
+            </button>
+            <button type="button" class="btn-secondary" id="clearAllBtn">
+              <span data-en>Clear Inputs</span>
+              <span data-zh>清空输入</span>
+            </button>
+          </div>
+          <span class="meta" data-en>Works offline after page load · Safe on real migration files</span>
+          <span class="meta" data-zh>页面加载后断网可用 · 直接粘贴真实 SQL 迁移也绝不外传</span>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Security inspection input tabs">
+          <button type="button" class="tab-btn active" id="tabBtnSql" role="tab" aria-selected="true" aria-controls="panelSql" data-tab="sql">
+            <span class="tab-dot" aria-hidden="true"></span>
+            <span data-en>SQL / Supabase / Drizzle Schema</span>
+            <span data-zh>SQL / Supabase / Drizzle 结构</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnEnv" role="tab" aria-selected="false" aria-controls="panelEnv" data-tab="env">
+            <span class="tab-dot" aria-hidden="true"></span>
+            <span data-en>Client Config / .env / Bundle</span>
+            <span data-zh>客户端配置 / .env / 打包项</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnApi" role="tab" aria-selected="false" aria-controls="panelApi" data-tab="api">
+            <span class="tab-dot" aria-hidden="true"></span>
+            <span data-en>API / Webhook Route Code</span>
+            <span data-zh>API / 支付 Webhook 路由代码</span>
+          </button>
+        </div>
+
+        <div class="tab-panel active" id="panelSql" role="tabpanel" aria-labelledby="tabBtnSql">
+          <div class="input-hint" data-en>Checks SB-RLS-MISSING, SB-RLS-PERMISSIVE, SB-ANON-GRANT, SB-LOCK-INDEX (missing CONCURRENTLY), PG-VIEW-RLS-BYPASS (missing security_invoker = on), and PG-DEFAULT-PRIV-ROLE.</div>
+          <div class="input-hint" data-zh>检测缺 RLS（SB-RLS-MISSING）、全放行策略（SB-RLS-PERMISSIVE）、anon 全权限（SB-ANON-GRANT）、非并发锁表索引（SB-LOCK-INDEX）、视图绕过 RLS（PG-VIEW-RLS-BYPASS）及缺角色默认权限（PG-DEFAULT-PRIV-ROLE）。</div>
+          <textarea class="code-input" id="sqlInput" spellcheck="false" placeholder="CREATE TABLE public.orders (id uuid primary key, user_id uuid, amount_cents int);&#10;ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;"></textarea>
+        </div>
+
+        <div class="tab-panel" id="panelEnv" role="tabpanel" aria-labelledby="tabBtnEnv">
+          <div class="input-hint" data-en>Checks exposed NEXT_PUBLIC_* / VITE_* secrets (service_role, sk_live_, sk-proj-, AIza, SUPABASE_SERVICE_ROLE_KEY), productionBrowserSourceMaps: true, and sendDefaultPii: true.</div>
+          <div class="input-hint" data-zh>检测暴露给前端的 NEXT_PUBLIC_* / VITE_* 敏感密钥（service_role、sk_live_、sk-proj-、AIza 等）、productionBrowserSourceMaps: true 与 sendDefaultPii: true。</div>
+          <textarea class="code-input" id="envInput" spellcheck="false" placeholder="NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co&#10;productionBrowserSourceMaps: false"></textarea>
+        </div>
+
+        <div class="tab-panel" id="panelApi" role="tabpanel" aria-labelledby="tabBtnApi">
+          <div class="input-hint" data-en>Checks Stripe/billing webhooks missing constructEvent signature verification, payment calls missing Idempotency-Key, and mutating handlers missing server-side auth.getUser() guards.</div>
+          <div class="input-hint" data-zh>检测支付回调缺少 constructEvent 验签、扣款接口缺少 Idempotency-Key 幂等键，以及写操作接口缺少服务端 auth.getUser() 鉴权守卫。</div>
+          <textarea class="code-input" id="apiInput" spellcheck="false" placeholder="export async function POST(req: Request) { ... }"></textarea>
+        </div>
+
+        <div class="scan-actions">
+          <button type="button" class="btn-primary" id="runAuditBtn">
+            <span data-en>Run Local RLS &amp; Security Check →</span>
+            <span data-zh>立即执行本地安全体检 →</span>
+          </button>
+          <span class="meta" data-en>Outputs 0–100 score + tailored hardening SQL &amp; config patch</span>
+          <span class="meta" data-zh>即时输出 0–100 安全分 + 定制加固 SQL 与配置补丁</span>
+        </div>
+        <div class="scan-error" id="scanError" role="alert" aria-live="assertive"></div>
+      </section>
+
+      <section class="sheet results-area" id="resultsSection" hidden aria-live="polite">
+        <div class="sheet-head">
+          <h2 data-en>Security &amp; RLS Readiness Diagnostic</h2>
+          <h2 data-zh>Supabase RLS 与 AI 应用安全诊断结果</h2>
+          <span class="meta" id="resMeta"></span>
+        </div>
+        <div class="pl-step-divider" aria-hidden="true">
+          <svg class="pl-step-cap" width="58" height="8" viewBox="0 0 58 8" fill="none"><path d="M1 1V7M4.5 2V6M4.5 2.5H34L39 7.5H58" stroke-width="1"/></svg>
+          <span class="pl-step-line"></span>
+          <span class="pl-step-end"></span>
+        </div>
+
+        <div class="score-hero">
+          <div class="ring-box">
+            <svg class="ring-svg" viewBox="0 0 124 124" aria-hidden="true">
+              <circle class="ring-track" cx="62" cy="62" r="52"></circle>
+              <circle class="ring-arc" id="scoreRingArc" cx="62" cy="62" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+              <text class="ring-score" id="scoreRingText" x="62" y="62" text-anchor="middle" dominant-baseline="central">--</text>
+              <text class="ring-sub" x="62" y="84" text-anchor="middle">/ 100</text>
+            </svg>
+            <div class="ring-grade" id="scoreGradeLabel">--</div>
+          </div>
+          <div class="pillars-grid" id="pillarsGrid"></div>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Security rule findings table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-en>Rule ID &amp; Pillar</th>
+                <th scope="col" data-zh>规则编号与维度</th>
+                <th scope="col" data-en>Status</th>
+                <th scope="col" data-zh>状态</th>
+                <th scope="col" data-en>Delta</th>
+                <th scope="col" data-zh>扣分</th>
+                <th scope="col" data-en>Deterministic Local Findings (Secrets Redacted)</th>
+                <th scope="col" data-zh>本地确定性实测物证（密钥已自动脱敏）</th>
+              </tr>
+            </thead>
+            <tbody id="checksTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="patch-box">
+          <div class="patch-head">
+            <div>
+              <h3 data-en>Tailored Copy-Paste Hardening SQL &amp; Config Patch</h3>
+              <h3 data-zh>按检出表名与缺陷自动生成的加固 SQL 与配置补丁</h3>
+            </div>
+            <button type="button" class="btn-secondary" id="copyPatchBtn">
+              <span data-en>Copy Hardening Patch</span>
+              <span data-zh>一键复制加固补丁</span>
+            </button>
+          </div>
+          <pre class="patch-pre" id="patchOutput"></pre>
+        </div>
+
+        <div class="telemetry-row">
+          <span id="telemetryLeft"></span>
+          <span id="telemetryRight"></span>
+        </div>
+      </section>
+
+      <section class="sheet" id="ide-ci-gates">
+        <div class="sheet-head">
+          <h2 data-en>Automate These Gates Permanently in Your IDE &amp; CI (Offline + Free MIT Actions)</h2>
+          <h2 data-zh>将上述防线永久装进 IDE 与 CI 流水线（纯离线插件＋免费 MIT GitHub Actions）</h2>
+          <span class="meta" data-en>Live on JetBrains Marketplace · Zero-port stdio MCP · Free MIT CI</span>
+          <span class="meta" data-zh>JetBrains 官方商店已上架 · 零端口 stdio MCP · 开源免费 CI 门禁</span>
+        </div>
+        <div class="pl-step-divider" aria-hidden="true">
+          <svg class="pl-step-cap" width="58" height="8" viewBox="0 0 58 8" fill="none"><path d="M1 1V7M4.5 2V6M4.5 2.5H34L39 7.5H58" stroke-width="1"/></svg>
+          <span class="pl-step-line"></span>
+          <span class="pl-step-end"></span>
+        </div>
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div>
+              <h3>SchemaBrace (#37458) — Zero-Downtime Migration &amp; Lock Gate</h3>
+              <p data-en>Blocks table-locking Postgres indexes, missing lock_timeout, unsafe NOT NULL, and destructive DDL across Supabase, Prisma, Flyway &amp; Alembic — with Expand-Contract SQL rewrites offline ($29/$79).</p>
+              <p data-zh>在提交前拦截 Postgres 锁表索引、缺失 lock_timeout、高危 DDL 与 ORM N+1，离线生成零停机分阶段安全 SQL 改写（$29/$79）。</p>
+            </div>
+            <div class="tool-links">
+              <a href="https://plugins.jetbrains.com/plugin/37458-schemabrace--zero-downtime-migration-lock-gate--mcp" target="_blank" rel="noopener noreferrer" data-en>JetBrains #37458 →</a>
+              <a href="https://plugins.jetbrains.com/plugin/37458-schemabrace--zero-downtime-migration-lock-gate--mcp" target="_blank" rel="noopener noreferrer" data-zh>安装 SchemaBrace #37458 →</a>
+              <span class="nav-notch" aria-hidden="true"></span>
+              <a href="https://github.com/PastLiiight/schemabrace-migration-gate-action" target="_blank" rel="noopener noreferrer" data-en>Free MIT GitHub Action ↗</a>
+              <a href="https://github.com/PastLiiight/schemabrace-migration-gate-action" target="_blank" rel="noopener noreferrer" data-zh>免费 MIT GitHub Action ↗</a>
+            </div>
+          </div>
+          <div class="tool-card">
+            <div>
+              <h3>DiffVise (#37455) — AI Patch Audit &amp; Supply-Chain Gate</h3>
+              <p data-en>Catches leaked secrets, RLS policy regressions, slopsquatted AI packages, and unverified webhook changes in Cursor/Copilot diffs before merge — 100% offline with SARIF &amp; stdio MCP ($29/$79).</p>
+              <p data-zh>在合并前自动拦截 AI 生成补丁中的密钥泄漏、RLS 权限退化、伪造依赖包与支付验签漏洞，纯离线支持 SARIF 与 MCP（$29/$79）。</p>
+            </div>
+            <div class="tool-links">
+              <a href="https://plugins.jetbrains.com/plugin/37455-diffvise--ai-patch-audit-supply-chain-gate--mcp" target="_blank" rel="noopener noreferrer" data-en>JetBrains #37455 →</a>
+              <a href="https://plugins.jetbrains.com/plugin/37455-diffvise--ai-patch-audit-supply-chain-gate--mcp" target="_blank" rel="noopener noreferrer" data-zh>安装 DiffVise #37455 →</a>
+              <span class="nav-notch" aria-hidden="true"></span>
+              <a href="https://github.com/PastLiiight/diffvise-ai-patch-gate-action" target="_blank" rel="noopener noreferrer" data-en>Free MIT GitHub Action ↗</a>
+              <a href="https://github.com/PastLiiight/diffvise-ai-patch-gate-action" target="_blank" rel="noopener noreferrer" data-zh>免费 MIT GitHub Action ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="rescue-intake">
+        <div class="sheet-head">
+          <h2 data-en>2. Launching Soon? Book a $390 Blueprint or $1,500–$2,900 72h Production Rescue</h2>
+          <h2 data-zh>2. 即将上线？预订 $390 深度审计蓝图或 $1,500–$2,900 72 小时生产加固救急</h2>
+          <span class="meta" data-en>Lovable · Cursor · Bolt · Next.js + Supabase + Stripe · Diff-verified PR</span>
+          <span class="meta" data-zh>专治 AI 建站上线前安全硬伤 · 逐行可查 PR + 复测清零</span>
+        </div>
+        <div class="pl-step-divider" aria-hidden="true">
+          <svg class="pl-step-cap" width="58" height="8" viewBox="0 0 58 8" fill="none"><path d="M1 1V7M4.5 2V6M4.5 2.5H34L39 7.5H58" stroke-width="1"/></svg>
+          <span class="pl-step-line"></span>
+          <span class="pl-step-end"></span>
+        </div>
+
+        <div class="boundary-band">
+          <strong data-en>Engineering Scope Disclaimer — Static Pre-Check Only, Not a Replacement for Full Staging Pentest</strong>
+          <strong data-zh>工程边界声明 —— 本页为静态模式快检，不能替代完整预发环境渗透测试或人工代码审查</strong>
+          <p data-en>Static rules catch high-frequency Supabase RLS, migration lock, key exposure, and webhook gaps in 1ms, but cannot verify live JWT role isolation, business-logic authorization, or runtime cloud IAM. Pure engineering hardening only — not legal advice or a zero-breach warranty. <a href="https://pastlight.dev/ai-rescue.html">Full 72h Production Rescue scope →</a></p>
+          <p data-zh>本地静态规则可在 1 毫秒内拦下高频 RLS、锁表、密钥泄漏与支付回调缺陷，但无法替代真实 JWT 跨租户隔离测试与完整代码审计。纯软件工程加固，非法律意见或绝对免攻击担保。<a href="https://pastlight.dev/ai-rescue.html">查看 72 小时生产加固完整方案 →</a></p>
+        </div>
+
+        <div class="cta-grid">
+          <div class="cta-tier">
+            <div>
+              <div class="cta-tier-name" data-en>24h Authorized Pre-Audit Hook</div>
+              <div class="cta-tier-name" data-zh>24 小时免费授权体检</div>
+              <div class="cta-tier-price" data-en>$0 · 1-Page Teardown PDF</div>
+              <div class="cta-tier-price" data-zh>¥0 · 1 页暗黑体检 PDF</div>
+              <div class="cta-tier-desc" data-en>Read-only inspection of authorized public bundles, headers &amp; source-map exposure before you commit budget.</div>
+              <div class="cta-tier-desc" data-zh>只读排查授权公开前台脚本、响应头与 Source Map 暴露面，先看实锤再决定投入。</div>
+            </div>
+            <button type="button" class="tier-pick" data-pick-tier="free-teardown" data-en>Request Free 1-Page Teardown →</button>
+            <button type="button" class="tier-pick" data-pick-tier="free-teardown" data-zh>免费申请 1 页体检单 →</button>
+          </div>
+          <div class="cta-tier">
+            <div>
+              <div class="cta-tier-name" data-en>Deep Repo Audit &amp; SQL Blueprint</div>
+              <div class="cta-tier-name" data-zh>全仓深度审计与 SQL 修复蓝图</div>
+              <div class="cta-tier-price" data-en>$390 · ¥2,499 one-time</div>
+              <div class="cta-tier-price" data-zh>¥2,499 · $390 一次性</div>
+              <div class="cta-tier-desc" data-en>Full migration, RLS policy matrix, secret boundary audit, and webhook fix blueprint in 24h (100% credited to full rescue).</div>
+              <div class="cta-tier-desc" data-zh>24 小时交付逐表 RLS 策略矩阵、密钥轮换清单与支付加固蓝图（升级全案 100% 抵扣）。</div>
+            </div>
+            <button type="button" class="tier-pick" data-pick-tier="audit-blueprint" data-en>Select $390 Audit Blueprint →</button>
+            <button type="button" class="tier-pick" data-pick-tier="audit-blueprint" data-zh>选择深度蓝图（¥2,499 / $390）→</button>
+          </div>
+          <div class="cta-tier featured">
+            <div>
+              <div class="cta-tier-name" data-en>72h Production Hardening Rescue · Flagship</div>
+              <div class="cta-tier-name" data-zh>72 小时生产级加固救急包干 · 主力推荐</div>
+              <div class="cta-tier-price" data-en>$1,500–$2,900 · fixed PR</div>
+              <div class="cta-tier-price" data-zh>¥10,800–¥19,800 · 一口价</div>
+              <div class="cta-tier-desc" data-en>End-to-end RLS migrations + User A/B JWT tests, raw-body HMAC webhooks + idempotency, rate limits, and clean reviewable PR.</div>
+              <div class="cta-tier-desc" data-zh>端到端交付 RLS 迁移＋跨用户 JWT 实测、原始体支付验签＋幂等锁、限流与可审 PR，复测 0 高危收工。</div>
+            </div>
+            <button type="button" class="tier-pick" data-pick-tier="hardening-rescue" data-en>Book 72h Production Rescue →</button>
+            <button type="button" class="tier-pick" data-pick-tier="hardening-rescue" data-zh>预订 72 小时加固急救 →</button>
+          </div>
+        </div>
+
+        <form id="intakeForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="targetUrl"><span data-en>App URL or Repository Reference *</span><span data-zh>应用网址或仓库标识 *</span></label>
+              <input type="text" id="targetUrl" required placeholder="https://yourapp.com or github.com/org/repo" />
+            </div>
+            <div class="field">
+              <label for="contactEmail"><span data-en>Work Email or WeChat ID *</span><span data-zh>工作邮箱或微信号 *</span></label>
+              <input type="text" id="contactEmail" required placeholder="founder@yourapp.com / WeChat ID" />
+            </div>
+            <div class="field full">
+              <label for="tierSelect"><span data-en>Service Tier</span><span data-zh>意向服务档位</span></label>
+              <select id="tierSelect">
+                <option value="audit-blueprint" selected>Deep Repo Audit &amp; SQL Fix Blueprint ($390 / ¥2,499)</option>
+                <option value="hardening-rescue">72h Production Hardening Rescue ($1,500–$2,900 / ¥10,800+)</option>
+                <option value="free-teardown">Free 1-Page Public Teardown PDF ($0 · 24h)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="notesField"><span data-en>Redacted Local Check Summary &amp; Stack Notes (NEVER paste plaintext secrets here)</span><span data-zh>脱敏本地体检摘要与技术栈说明（切勿在此粘贴明文密钥）</span></label>
+              <textarea class="notes-input" id="notesField" placeholder="Stack (Lovable / Cursor / Next.js + Supabase + Stripe), table count, target launch date..."></textarea>
+            </div>
+          </div>
+          <div class="auth-box">
+            <label class="check-item">
+              <input type="checkbox" id="authConfirm" required />
+              <span data-en>I confirm I am the app/repository owner or legally authorized representative, authorize read-only inspection, and have NOT pasted plaintext production secrets.</span>
+              <span data-zh>我确认我是该应用/仓库所有者或合法授权代表，授权执行只读排查，且未粘贴任何明文生产密钥。</span>
+            </label>
+            <div class="legal-reminder" data-en>Pure software engineering hardening — not legal advice or zero-breach warranty. Explore our other free 0-upload tools: <a href="https://pastlight.dev/ai-check.html">AI Citation Checker</a> · <a href="https://pastlight.dev/pdf-check.html">PDF/UA Checker</a>.</div>
+            <div class="legal-reminder" data-zh>纯软件工程代码加固，非法律意见或绝对免责担保。欢迎试用另外两款零上传免费工具：<a href="https://pastlight.dev/ai-check.html">AI 引用体检</a> · <a href="https://pastlight.dev/pdf-check.html">PDF/UA 体检</a>。</div>
+          </div>
+          <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">
+              <span data-en>Submit Authorized Hardening Request →</span>
+              <span data-zh>提交授权安全加固申请 →</span>
+            </button>
+            <a class="btn-secondary" href="https://pastlight.dev/ai-rescue.html" data-en>Full 72h Rescue Breakdown →</a>
+            <a class="btn-secondary" href="https://pastlight.dev/ai-rescue.html" data-zh>查看 72h 急救完整说明 →</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <div class="caliper-horizon" aria-hidden="true"><span class="caliper-origin"></span></div>
+      <span>Past Light · Zero-Upload Supabase RLS, Migration &amp; AI-App Security Checker</span>
+      <span class="footer-links">
+        <a href="https://pastlight.dev/">Home</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/ai-rescue.html">72h AI Rescue</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/ai-check.html">AI Citation Check</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/pdf-check.html">PDF Checker</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="https://pastlight.dev/privacy.html">Privacy</a>
+        <span class="nav-notch" aria-hidden="true"></span>
+        <a href="mailto:he2619522@gmail.com">he2619522@gmail.com</a>
+      </span>
+    </footer>
+  </div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("themeToggle");
+  var btnEn = document.getElementById("btnEn");
+  var btnZh = document.getElementById("btnZh");
+  var sqlInput = document.getElementById("sqlInput");
+  var envInput = document.getElementById("envInput");
+  var apiInput = document.getElementById("apiInput");
+  var runAuditBtn = document.getElementById("runAuditBtn");
+  var sampleFailBtn = document.getElementById("sampleFailBtn");
+  var samplePassBtn = document.getElementById("samplePassBtn");
+  var clearAllBtn = document.getElementById("clearAllBtn");
+  var scanError = document.getElementById("scanError");
+  var resultsSection = document.getElementById("resultsSection");
+  var resMeta = document.getElementById("resMeta");
+  var scoreRingArc = document.getElementById("scoreRingArc");
+  var scoreRingText = document.getElementById("scoreRingText");
+  var scoreGradeLabel = document.getElementById("scoreGradeLabel");
+  var pillarsGrid = document.getElementById("pillarsGrid");
+  var checksTbody = document.getElementById("checksTbody");
+  var patchOutput = document.getElementById("patchOutput");
+  var copyPatchBtn = document.getElementById("copyPatchBtn");
+  var telemetryLeft = document.getElementById("telemetryLeft");
+  var telemetryRight = document.getElementById("telemetryRight");
+  var intakeForm = document.getElementById("intakeForm");
+  var targetUrl = document.getElementById("targetUrl");
+  var contactEmail = document.getElementById("contactEmail");
+  var tierSelect = document.getElementById("tierSelect");
+  var notesField = document.getElementById("notesField");
+  var authConfirm = document.getElementById("authConfirm");
+  var statusMsg = document.getElementById("statusMsg");
+
+  var tabBtns = document.querySelectorAll("[data-tab]");
+  var tabPanels = {
+    sql: document.getElementById("panelSql"),
+    env: document.getElementById("panelEnv"),
+    api: document.getElementById("panelApi")
+  };
+
+  var RING_CIRC = 326.73;
+  var lastAudit = null;
+
+  var TIER_LABELS = {
+    "audit-blueprint": {
+      en: "Deep Repo Audit & SQL Fix Blueprint ($390 / ¥2,499)",
+      zh: "全仓深度审计与 SQL 修复蓝图（¥2,499 / $390）"
+    },
+    "hardening-rescue": {
+      en: "72h Production Hardening Rescue ($1,500–$2,900 / ¥10,800+)",
+      zh: "72 小时生产级加固救急包干（¥10,800 起 / $1,500–$2,900）"
+    },
+    "free-teardown": {
+      en: "Free 1-Page Public Teardown PDF ($0 · 24h)",
+      zh: "免费 1 页公开前台体检 PDF（¥0 · 24 小时）"
+    }
+  };
+
+  function isDark() {
+    var attr = root.getAttribute("data-theme");
+    if (attr === "dark") return true;
+    if (attr === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
+  function getLang() {
+    return root.getAttribute("data-lang") === "zh" ? "zh" : "en";
+  }
+
+  function syncThemeLabel() {
+    var dark = isDark();
+    themeBtn.textContent = getLang() === "zh" ? (dark ? "亮色" : "暗色") : (dark ? "Light" : "Dark");
+  }
+
+  function syncTierOptions() {
+    var lang = getLang();
+    for (var i = 0; i < tierSelect.options.length; i++) {
+      var opt = tierSelect.options[i];
+      var cfg = TIER_LABELS[opt.value];
+      if (cfg) opt.textContent = cfg[lang];
+    }
+  }
+
+  function syncPlaceholders() {
+    var zh = getLang() === "zh";
+    targetUrl.placeholder = zh ? "https://yourapp.com 或私有仓库名（切勿填明文密钥）" : "https://yourapp.com or github.com/org/repo";
+    contactEmail.placeholder = zh ? "工作邮箱或微信号（如 founder@app.com）" : "founder@yourapp.com or WeChat ID";
+    notesField.placeholder = zh
+      ? "本地体检后将自动填入脱敏规则摘要，您可补充技术栈与目标上线时间。"
+      : "Auto-filled with redacted rule summary after local check. Add stack and launch deadline.";
+    document.title = zh
+      ? "免费零上传 Supabase RLS、SQL 迁移与 AI 应用安全体检（浏览器本地）— Past Light"
+      : "Free Supabase RLS, Postgres Migration & AI-App Security Checker (Zero-Upload Local) — Past Light";
+  }
+
+  function syncTabDots() {
+    document.getElementById("tabBtnSql").classList.toggle("has-data", sqlInput.value.trim().length > 0);
+    document.getElementById("tabBtnEnv").classList.toggle("has-data", envInput.value.trim().length > 0);
+    document.getElementById("tabBtnApi").classList.toggle("has-data", apiInput.value.trim().length > 0);
+  }
+
+  function syncLangUI() {
+    var lang = getLang();
+    root.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+    btnEn.classList.toggle("active", lang === "en");
+    btnZh.classList.toggle("active", lang === "zh");
+    syncThemeLabel();
+    syncTierOptions();
+    syncPlaceholders();
+    if (lastAudit) renderAudit(lastAudit);
+  }
+
+  function setLang(lang) {
+    root.setAttribute("data-lang", lang);
+    try { localStorage.setItem("pl_lang", lang); } catch (e) {}
+    syncLangUI();
+  }
+
+  themeBtn.addEventListener("click", function (ev) {
+    var next = isDark() ? "light" : "dark";
+    function apply() {
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("pl_theme", next); } catch (e) {}
+      syncThemeLabel();
+    }
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) {
+      apply();
+      return;
+    }
+    var x = ev.clientX || window.innerWidth - 40;
+    var y = ev.clientY || 40;
+    var maxR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    var vt = document.startViewTransition(apply);
+    vt.ready.then(function () {
+      document.documentElement.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + maxR + "px at " + x + "px " + y + "px)"] },
+        { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(function () {});
+  });
+
+  btnEn.addEventListener("click", function () { setLang("en"); });
+  btnZh.addEventListener("click", function () { setLang("zh"); });
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      tabBtns.forEach(function (b) {
+        var on = b.getAttribute("data-tab") === target;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      Object.keys(tabPanels).forEach(function (k) {
+        tabPanels[k].classList.toggle("active", k === target);
+      });
+    });
+  });
+
+  [sqlInput, envInput, apiInput].forEach(function (el) {
+    el.addEventListener("input", syncTabDots);
+  });
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function normTableName(raw) {
+    var cleaned = String(raw || "").replace(/["`]/g, "").trim().toLowerCase();
+    if (!cleaned) return "";
+    if (cleaned.indexOf(".") < 0) return "public." + cleaned;
+    return cleaned;
+  }
+
+  function analyzeSqlSchema(raw) {
+    var trimmed = raw.trim();
+    var res = {
+      provided: trimmed.length > 0,
+      tables: [],
+      missingRlsTables: [],
+      permissivePolicies: [],
+      anonGrants: [],
+      lockingIndexes: [],
+      unsafeViews: [],
+      unsafeDefaultPrivs: 0
+    };
+    if (!trimmed) return res;
+
+    var createdSet = {};
+    var createTblRe = /CREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/gi;
+    var m;
+    while ((m = createTblRe.exec(trimmed)) !== null) {
+      var tn = normTableName(m[1]);
+      if (tn && tn.indexOf("public.") === 0) createdSet[tn] = true;
+    }
+
+    var drizzleRe = /pgTable\s*\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]/g;
+    while ((m = drizzleRe.exec(trimmed)) !== null) {
+      var dtn = normTableName(m[1]);
+      if (dtn) createdSet[dtn] = true;
+    }
+
+    var rlsEnabledSet = {};
+    var enableRlsRe = /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY/gi;
+    while ((m = enableRlsRe.exec(trimmed)) !== null) {
+      rlsEnabledSet[normTableName(m[1])] = true;
+    }
+
+    if (/\.enableRLS\s*\(\s*\)/.test(trimmed)) {
+      var drEnableRe = /pgTable\s*\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`][\s\S]{0,800}?\.enableRLS\s*\(\s*\)/g;
+      while ((m = drEnableRe.exec(trimmed)) !== null) {
+        rlsEnabledSet[normTableName(m[1])] = true;
+      }
+    }
+
+    res.tables = Object.keys(createdSet);
+    for (var t = 0; t < res.tables.length; t++) {
+      if (!rlsEnabledSet[res.tables[t]]) {
+        res.missingRlsTables.push(res.tables[t]);
+      }
+    }
+
+    var policyRe = /CREATE\s+POLICY\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_][A-Za-z0-9_]*))[\s\S]{0,500}?(?:;|$)/gi;
+    while ((m = policyRe.exec(trimmed)) !== null) {
+      var block = m[0];
+      var pName = m[1] || m[2] || m[3] || "unnamed_policy";
+      if (/(?:USING|WITH\s+CHECK)\s*\(\s*true\s*\)/i.test(block)) {
+        var onM = block.match(/\bON\s+((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/i);
+        res.permissivePolicies.push({
+          name: pName,
+          table: onM ? normTableName(onM[1]) : "public.your_table"
+        });
+      }
+    }
+
+    var grantRe = /GRANT\s+(?:ALL(?:\s+PRIVILEGES)?|INSERT|UPDATE|DELETE|TRUNCATE)[\s\S]{0,180}?\bTO\s+(?:"?anon"?\b|"?public"?\b)/gi;
+    while ((m = grantRe.exec(trimmed)) !== null) {
+      res.anonGrants.push(m[0].replace(/\s+/g, " ").trim().slice(0, 76));
+    }
+
+    var idxRe = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)(?:IF\s+NOT\s+EXISTS\s+)?("?[A-Za-z_][A-Za-z0-9_]*"?)\s+ON\s+((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/gi;
+    while ((m = idxRe.exec(trimmed)) !== null) {
+      res.lockingIndexes.push({
+        indexName: m[1].replace(/["`]/g, ""),
+        tableName: normTableName(m[2])
+      });
+    }
+
+    var viewRe = /CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)([\s\S]{0,240}?)\bAS\b/gi;
+    while ((m = viewRe.exec(trimmed)) !== null) {
+      var vName = normTableName(m[1]);
+      var vOpts = m[2] || "";
+      if (!/security_invoker\s*=\s*(?:on|true|1)/i.test(vOpts)) {
+        var alterViewRe = new RegExp("ALTER\\s+VIEW\\s+" + vName.replace(".", "\\.") + "\\s+SET\\s*\\([^)]*security_invoker\\s*=\\s*(?:on|true|1)", "i");
+        if (!alterViewRe.test(trimmed)) {
+          res.unsafeViews.push(vName);
+        }
+      }
+    }
+
+    var defPrivRe = /ALTER\s+DEFAULT\s+PRIVILEGES\b([\s\S]{0,240}?)(?:;|$)/gi;
+    while ((m = defPrivRe.exec(trimmed)) !== null) {
+      if (!/\bFOR\s+(?:ROLE|USER)\b/i.test(m[1])) {
+        res.unsafeDefaultPrivs += 1;
+      }
+    }
+
+    return res;
+  }
+
+  function analyzeClientEnv(raw) {
+    var trimmed = raw.trim();
+    var res = {
+      provided: trimmed.length > 0,
+      exposedKeys: [],
+      prodSourceMaps: false,
+      sendDefaultPii: false
+    };
+    if (!trimmed) return res;
+
+    var lines = trimmed.split(/\r?\n/);
+    var seenKeys = {};
+    function recordKey(label) {
+      if (!seenKeys[label]) {
+        seenKeys[label] = true;
+        res.exposedKeys.push(label);
+      }
+    }
+
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      var envAssign = ln.match(/^\s*(?:export\s+)?((?:NEXT_PUBLIC_|VITE_|REACT_APP_)[A-Za-z0-9_]+)\s*[:=]\s*(.+)$/);
+      if (envAssign) {
+        var kName = envAssign[1];
+        var vPart = envAssign[2];
+        var looksSecretKey = /(?:SERVICE_ROLE|SECRET|PRIVATE|ADMIN_KEY|STRIPE_SECRET|OPENAI|ANTHROPIC)/i.test(kName);
+        var looksSecretVal = /(?:sk_live_|sk-proj-|AIza[0-9A-Za-z_-]{10,}|service_role)/i.test(vPart);
+        if (looksSecretKey || looksSecretVal) {
+          recordKey(kName + " (***REDACTED***)");
+        }
+      } else {
+        if (/(?:sk_live_[A-Za-z0-9_-]{6,})/.test(ln)) recordKey("sk_live_***REDACTED***");
+        if (/(?:sk-proj-[A-Za-z0-9_-]{6,})/.test(ln)) recordKey("sk-proj-***REDACTED***");
+        if (/(?:AIza[0-9A-Za-z_-]{12,})/.test(ln)) recordKey("AIza***REDACTED***");
+        if (/SUPABASE_SERVICE_ROLE_KEY/i.test(ln) && /(?:NEXT_PUBLIC_|VITE_|window\.|client|browser|publicRuntimeConfig)/i.test(ln)) {
+          recordKey("SUPABASE_SERVICE_ROLE_KEY in client bundle (***REDACTED***)");
+        }
+      }
+    }
+
+    if (/productionBrowserSourceMaps\s*:\s*true\b/i.test(trimmed) || /sourcemap\s*:\s*true\b/i.test(trimmed)) {
+      res.prodSourceMaps = true;
+    }
+    if (/sendDefaultPii\s*:\s*true\b/i.test(trimmed)) {
+      res.sendDefaultPii = true;
+    }
+
+    return res;
+  }
+
+  function analyzeApiRoutes(raw) {
+    var trimmed = raw.trim();
+    var res = {
+      provided: trimmed.length > 0,
+      hasWebhookContext: false,
+      missingWebhookSig: false,
+      hasPaymentMutation: false,
+      missingIdempotency: false,
+      hasMutatingHandler: false,
+      missingServerAuth: false,
+      usesInsecureGetSession: false
+    };
+    if (!trimmed) return res;
+
+    res.hasWebhookContext = /(?:webhook|stripe-signature|checkout\.session\.completed|invoice\.paid|payment_intent\.succeeded|paddle-signature)/i.test(trimmed);
+    var hasSigVerify = /(?:constructEvent|constructEventAsync|verifyWebhookSignature|timingSafeEqual|createHmac)/i.test(trimmed);
+    var readsRawBody = /(?:req\.text\s*\(|request\.text\s*\(|rawBody|arrayBuffer\s*\()/i.test(trimmed);
+    if (res.hasWebhookContext && (!hasSigVerify || !readsRawBody)) {
+      res.missingWebhookSig = true;
+    }
+
+    res.hasPaymentMutation = /(?:charges\.create|paymentIntents\.create|checkout\.sessions\.create|subscriptions\.create|transfers\.create|refunds\.create)\s*\(/i.test(trimmed);
+    var hasIdemp = /(?:idempotencyKey|Idempotency-Key|idempotency_key)/i.test(trimmed);
+    if (res.hasPaymentMutation && !hasIdemp) {
+      res.missingIdempotency = true;
+    }
+
+    res.hasMutatingHandler = /(?:export\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\b|\.(?:post|put|patch|delete)\s*\()/i.test(trimmed);
+    var hasVerifiedAuth = /(?:auth\.getUser\s*\(|getServerSession\s*\(|currentUser\s*\(|requireAuth\s*\(|verifyJwt\s*\(|authenticateRequest\s*\()/i.test(trimmed);
+    var hasGetSessionOnly = /auth\.getSession\s*\(/i.test(trimmed) && !hasVerifiedAuth;
+    if (hasGetSessionOnly) res.usesInsecureGetSession = true;
+    var pureWebhookOnly = res.hasWebhookContext && hasSigVerify && !/from\s*\(\s*["'][a-z_]+["']\s*\)\s*\.(?:insert|update|delete)/i.test(trimmed);
+    if (res.hasMutatingHandler && !hasVerifiedAuth && !pureWebhookOnly) {
+      res.missingServerAuth = true;
+    }
+
+    return res;
+  }
+
+  function buildHardeningPatch(sqlRes, envRes, apiRes) {
+    var sections = [];
+
+    if (sqlRes.missingRlsTables.length > 0 || sqlRes.permissivePolicies.length > 0 || sqlRes.anonGrants.length > 0 || sqlRes.lockingIndexes.length > 0 || sqlRes.unsafeViews.length > 0 || sqlRes.unsafeDefaultPrivs > 0) {
+      var sqlLines = [];
+      for (var i = 0; i < sqlRes.missingRlsTables.length; i++) {
+        var tbl = sqlRes.missingRlsTables[i];
+        var shortTbl = tbl.replace(/^public\./, "");
+        sqlLines.push("ALTER TABLE " + tbl + " ENABLE ROW LEVEL SECURITY;");
+        sqlLines.push("ALTER TABLE " + tbl + " FORCE ROW LEVEL SECURITY;");
+        sqlLines.push("CREATE POLICY \"" + shortTbl + "_owner_isolation\" ON " + tbl + " FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);");
+      }
+      for (var p = 0; p < sqlRes.permissivePolicies.length; p++) {
+        sqlLines.push("DROP POLICY IF EXISTS \"" + sqlRes.permissivePolicies[p].name + "\" ON " + sqlRes.permissivePolicies[p].table + ";");
+      }
+      if (sqlRes.anonGrants.length > 0) {
+        var targetT = sqlRes.tables.length > 0 ? sqlRes.tables.join(", ") : "ALL TABLES IN SCHEMA public";
+        sqlLines.push("REVOKE ALL ON " + targetT + " FROM anon;");
+      }
+      for (var k = 0; k < sqlRes.lockingIndexes.length; k++) {
+        var idx = sqlRes.lockingIndexes[k];
+        sqlLines.push("SET lock_timeout = '2s';");
+        sqlLines.push("CREATE INDEX CONCURRENTLY IF NOT EXISTS " + idx.indexName + " ON " + idx.tableName + " (user_id);");
+      }
+      for (var v = 0; v < sqlRes.unsafeViews.length; v++) {
+        sqlLines.push("ALTER VIEW " + sqlRes.unsafeViews[v] + " SET (security_invoker = on);");
+      }
+      if (sqlRes.unsafeDefaultPrivs > 0) {
+        sqlLines.push("ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon;");
+      }
+      sections.push("[SQL MIGRATION HARDENING PATCH]\n" + sqlLines.join("\n"));
+    }
+
+    if (envRes.exposedKeys.length > 0 || envRes.prodSourceMaps || envRes.sendDefaultPii) {
+      var cfgLines = [];
+      if (envRes.exposedKeys.length > 0) {
+        cfgLines.push("REMOVE_FROM_CLIENT_ENV: " + envRes.exposedKeys.join(", "));
+        cfgLines.push("SERVER_ONLY_ENV: SUPABASE_SERVICE_ROLE_KEY=rotate_immediately_in_supabase_dashboard");
+        cfgLines.push("SERVER_ONLY_ENV: STRIPE_SECRET_KEY=rotate_immediately_in_stripe_dashboard");
+      }
+      if (envRes.prodSourceMaps) {
+        cfgLines.push("next.config.mjs -> productionBrowserSourceMaps: false");
+      }
+      if (envRes.sendDefaultPii) {
+        cfgLines.push("sentry.client.config.ts -> sendDefaultPii: false");
+      }
+      sections.push("[CLIENT CONFIG & KEY-BOUNDARY PATCH]\n" + cfgLines.join("\n"));
+    }
+
+    if (apiRes.missingWebhookSig || apiRes.missingIdempotency || apiRes.missingServerAuth) {
+      var apiLines = [
+        "export async function POST(req: Request) {",
+        "  const rawBody = await req.text();",
+        "  const sig = req.headers.get(\"stripe-signature\") || \"\";",
+        "  const event = stripe.webhooks.constructEvent(rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET!);",
+        "  const { data: { user }, error } = await supabase.auth.getUser();",
+        "  if (error || !user) return Response.json({ error: \"unauthorized\" }, { status: 401 });",
+        "  await stripe.paymentIntents.create({ amount: 4900, currency: \"usd\" }, { idempotencyKey: event.id });",
+        "  return Response.json({ ok: true });",
+        "}"
+      ];
+      sections.push("[API & WEBHOOK ROUTE GUARD PATCH]\n" + apiLines.join("\n"));
+    }
+
+    if (sections.length === 0) {
+      return "All 12 static RLS, migration lock, secret boundary, and webhook rules passed — run live staging JWT isolation & webhook replay tests before launch.";
+    }
+    return sections.join("\n\n");
+  }
+
+  function runSecurityAudit() {
+    var t0 = performance.now();
+    var sRaw = sqlInput.value;
+    var eRaw = envInput.value;
+    var aRaw = apiInput.value;
+    if (!sRaw.trim() && !eRaw.trim() && !aRaw.trim()) {
+      scanError.textContent = getLang() === "zh"
+        ? "请先在任意标签页粘贴 SQL / 配置 / 路由代码，或点击上方“一键试跑”样例。"
+        : "Paste SQL migrations, client config/.env, or API route code first — or load a 1-click sample above.";
+      return;
+    }
+    scanError.textContent = "";
+
+    var sqlRes = analyzeSqlSchema(sRaw);
+    var envRes = analyzeClientEnv(eRaw);
+    var apiRes = analyzeApiRoutes(aRaw);
+
+    var p1 = 40;
+    var p2 = 30;
+    var p3 = 30;
+    var checks = [];
+
+    function addCheck(pillarIdx, ruleId, pillarEn, pillarZh, titleEn, titleZh, status, delta, evEn, evZh) {
+      if (pillarIdx === 1) p1 = Math.max(0, p1 - delta);
+      if (pillarIdx === 2) p2 = Math.max(0, p2 - delta);
+      if (pillarIdx === 3) p3 = Math.max(0, p3 - delta);
+      checks.push({
+        pillarIdx: pillarIdx,
+        ruleId: ruleId,
+        pillarEn: pillarEn,
+        pillarZh: pillarZh,
+        titleEn: titleEn,
+        titleZh: titleZh,
+        status: status,
+        delta: delta,
+        evEn: evEn,
+        evZh: evZh
+      });
+    }
+
+    if (!sqlRes.provided) {
+      addCheck(1, "SB-SQL-EMPTY", "Database & RLS", "数据库与 RLS", "SQL / Drizzle Schema Input", "SQL / Drizzle 结构输入", "WARN", 18, "No SQL or Drizzle schema pasted — unable to verify RLS policies or migration locks.", "未粘贴 SQL 或 Drizzle 代码，无法核验 RLS 与锁表风险。");
+    } else {
+      if (sqlRes.missingRlsTables.length > 0) {
+        addCheck(1, "SB-RLS-MISSING", "Database & RLS", "数据库与 RLS", "Missing ENABLE ROW LEVEL SECURITY", "表缺失 ENABLE ROW LEVEL SECURITY", "FAIL", 16, "Public tables exposed without RLS: " + sqlRes.missingRlsTables.join(", ") + " — PostgREST anon key can read/write rows.", "以下公开表未开启行级安全：" + sqlRes.missingRlsTables.join(", ") + "，前端 anon 密钥可直接读写全表。");
+      } else {
+        addCheck(1, "SB-RLS-MISSING", "Database & RLS", "数据库与 RLS", "Table Row-Level Security Enabled", "表级行安全已开启", "PASS", 0, sqlRes.tables.length > 0 ? ("All " + sqlRes.tables.length + " detected public table(s) enable RLS.") : "No unprotected public CREATE TABLE detected.", sqlRes.tables.length > 0 ? ("已检出的 " + sqlRes.tables.length + " 张公开表均已开启 RLS。") : "未检出裸奔公开表。");
+      }
+
+      if (sqlRes.permissivePolicies.length > 0) {
+        var pLabels = sqlRes.permissivePolicies.map(function (x) { return x.name + " (" + x.table + ")"; }).join(", ");
+        addCheck(1, "SB-RLS-PERMISSIVE", "Database & RLS", "数据库与 RLS", "Overly Permissive USING/WITH CHECK (true)", "全放行 USING / WITH CHECK (true) 策略", "FAIL", 12, "Wildcard true policy found: " + pLabels + " — allows cross-tenant access.", "检出无条件放行策略：" + pLabels + "，存在跨用户越权风险。");
+      } else {
+        addCheck(1, "SB-RLS-PERMISSIVE", "Database & RLS", "数据库与 RLS", "Least-Privilege RLS Policy Guard", "最小权限 RLS 策略检查", "PASS", 0, "0 wildcard USING (true) / WITH CHECK (true) policies detected.", "未检出宽松 USING (true) / WITH CHECK (true) 策略。");
+      }
+
+      if (sqlRes.anonGrants.length > 0) {
+        addCheck(1, "SB-ANON-GRANT", "Database & RLS", "数据库与 RLS", "Dangerous GRANT to anon / PUBLIC", "高危 anon / PUBLIC 授权", "FAIL", 10, "Unsafe anonymous grant detected: " + sqlRes.anonGrants[0], "检出面向 anon 或 PUBLIC 的高危表授权：" + sqlRes.anonGrants[0]);
+      } else {
+        addCheck(1, "SB-ANON-GRANT", "Database & RLS", "数据库与 RLS", "Anonymous Role Grant Hygiene", "匿名角色授权隔离", "PASS", 0, "No GRANT ALL / write grants to anon detected.", "未检出面向 anon 的危险写授权。");
+      }
+
+      if (sqlRes.lockingIndexes.length > 0) {
+        var idxNames = sqlRes.lockingIndexes.map(function (x) { return x.indexName + " on " + x.tableName; }).join(", ");
+        addCheck(1, "SB-LOCK-INDEX", "Database & RLS", "数据库与 RLS", "Blocking CREATE INDEX (Missing CONCURRENTLY)", "阻塞锁表索引（缺 CONCURRENTLY）", "FAIL", 6, "Non-concurrent index blocks production writes: " + idxNames + " (automate via SchemaBrace #37458).", "非并发建索引会阻塞线上写入：" + idxNames + "（可用 SchemaBrace #37458 拦截）。");
+      } else {
+        addCheck(1, "SB-LOCK-INDEX", "Database & RLS", "数据库与 RLS", "Non-Blocking Index Concurrency", "并发无锁建索引核查", "PASS", 0, "0 blocking CREATE INDEX statements found.", "未检出缺 CONCURRENTLY 的锁表索引语句。");
+      }
+
+      if (sqlRes.unsafeViews.length > 0) {
+        addCheck(1, "PG-VIEW-RLS-BYPASS", "Database & RLS", "数据库与 RLS", "View Missing security_invoker = on", "视图缺失 security_invoker = on 绕过 RLS", "FAIL", 6, "Views bypass caller RLS under owner privileges: " + sqlRes.unsafeViews.join(", ") + ".", "以下视图默认以创建者权限执行并绕过 RLS：" + sqlRes.unsafeViews.join(", ") + "。");
+      } else {
+        addCheck(1, "PG-VIEW-RLS-BYPASS", "Database & RLS", "数据库与 RLS", "Postgres View Security Invoker", "视图 security_invoker 安全隔离", "PASS", 0, "All detected views respect security_invoker = on (or no views present).", "全部检出视图已启用 security_invoker = on（或无视图）。");
+      }
+
+      if (sqlRes.unsafeDefaultPrivs > 0) {
+        addCheck(1, "PG-DEFAULT-PRIV-ROLE", "Database & RLS", "数据库与 RLS", "ALTER DEFAULT PRIVILEGES Missing FOR ROLE", "默认权限声明缺失 FOR ROLE", "FAIL", 4, sqlRes.unsafeDefaultPrivs + " ALTER DEFAULT PRIVILEGES statement(s) omit FOR ROLE — applies unpredictably to executing role only.", "有 " + sqlRes.unsafeDefaultPrivs + " 处 ALTER DEFAULT PRIVILEGES 未指定 FOR ROLE，易导致权限漂移。");
+      } else {
+        addCheck(1, "PG-DEFAULT-PRIV-ROLE", "Database & RLS", "数据库与 RLS", "Default Privileges Role Scoping", "默认权限角色绑定", "PASS", 0, "Default privileges properly scoped with FOR ROLE (or not altered).", "默认权限已显式限定 FOR ROLE（或未变更）。");
+      }
+    }
+
+    if (!envRes.provided) {
+      addCheck(2, "ENV-INPUT-EMPTY", "Client Secrets", "前端密钥边界", "Client Config / .env Input", "前端配置与环境变量输入", "WARN", 12, "No .env or Next.js/Vite config pasted — secret leakage not verified.", "未粘贴 .env 或打包配置，暂未核验前端密钥暴露。");
+    } else {
+      if (envRes.exposedKeys.length > 0) {
+        addCheck(2, "ENV-PUBLIC-SECRET", "Client Secrets", "前端密钥边界", "Exposed Client Secret / service_role Key", "前端暴露敏感密钥 / service_role", "FAIL", 18, "Exposed client-visible secret pattern(s): " + envRes.exposedKeys.join(", ") + " — rotate immediately and move server-side.", "检出前端可见敏感密钥特征：" + envRes.exposedKeys.join(", ") + "，请立即轮换并移至纯服务端。");
+      } else {
+        addCheck(2, "ENV-PUBLIC-SECRET", "Client Secrets", "前端密钥边界", "Client Bundle Secret Hygiene", "前端打包密钥边界", "PASS", 0, "0 exposed service_role, sk_live_, sk-proj-, or AIza secrets found in client prefixes.", "未检出通过 NEXT_PUBLIC_/VITE_ 暴露的高危密钥。");
+      }
+
+      if (envRes.prodSourceMaps) {
+        addCheck(2, "CFG-PROD-SOURCEMAPS", "Client Secrets", "前端密钥边界", "Production Browser Source Maps Enabled", "生产环境开启浏览器 Source Maps", "FAIL", 7, "productionBrowserSourceMaps / sourcemap set to true — leaks full original source code in production.", "生产配置开启了 Source Maps，会将原始源码与内部接口逻辑直接暴露给浏览器。");
+      } else {
+        addCheck(2, "CFG-PROD-SOURCEMAPS", "Client Secrets", "前端密钥边界", "Production Source Maps Disabled", "生产 Source Maps 关闭状态", "PASS", 0, "Production source maps not enabled.", "未开启生产环境浏览器 Source Maps。");
+      }
+
+      if (envRes.sendDefaultPii) {
+        addCheck(2, "CFG-PII-TELEMETRY", "Client Secrets", "前端密钥边界", "Telemetry sendDefaultPii Enabled", "监控遥测开启 sendDefaultPii", "FAIL", 5, "sendDefaultPii: true leaks user IP, cookies, and auth headers into third-party error logs.", "开启 sendDefaultPii: true 会自动向第三方日志上传用户 IP、Cookie 与敏感请求头。");
+      } else {
+        addCheck(2, "CFG-PII-TELEMETRY", "Client Secrets", "前端密钥边界", "Telemetry PII Minimization", "遥测隐私最小化", "PASS", 0, "sendDefaultPii is disabled or absent.", "未开启 sendDefaultPii 隐私透传。");
+      }
+    }
+
+    if (!apiRes.provided) {
+      addCheck(3, "API-INPUT-EMPTY", "API & Billing", "接口与支付回调", "API / Webhook Route Input", "API 与支付回调代码输入", "WARN", 12, "No route handler code pasted — webhook signature & auth guards not checked.", "未粘贴路由代码，暂未核验支付验签与鉴权守卫。");
+    } else {
+      if (apiRes.missingWebhookSig) {
+        addCheck(3, "WH-MISSING-SIG", "API & Billing", "接口与支付回调", "Webhook Missing Raw-Body Signature Verification", "支付 Webhook 缺失原始体签名校验", "FAIL", 14, "Webhook handler parses JSON without raw req.text() + constructEvent() HMAC verification — accepts forged paid events.", "回调路由未使用原始请求体配合 constructEvent() 验签，可被伪造支付成功报文白嫖会员。");
+      } else {
+        addCheck(3, "WH-MISSING-SIG", "API & Billing", "接口与支付回调", "Webhook Cryptographic Signature Guard", "支付 Webhook 密码学验签", "PASS", 0, apiRes.hasWebhookContext ? "Raw-body read + constructEvent / HMAC verification present." : "No unverified webhook handler detected.", apiRes.hasWebhookContext ? "已检出原始体读取与 constructEvent / HMAC 验签。" : "未检出未验签的支付回调。");
+      }
+
+      if (apiRes.missingIdempotency) {
+        addCheck(3, "PAY-MISSING-IDEMPOTENCY", "API & Billing", "接口与支付回调", "Payment Charge Missing Idempotency-Key", "支付扣款缺失 Idempotency-Key 幂等键", "FAIL", 8, "Stripe charge/checkout creation omits idempotencyKey — network retries can double-charge customers.", "扣款/下单调用未传 idempotencyKey，网络重试可能导致重复扣款或双倍入账。");
+      } else {
+        addCheck(3, "PAY-MISSING-IDEMPOTENCY", "API & Billing", "接口与支付回调", "Payment Idempotency Protection", "支付幂等防重保护", "PASS", 0, apiRes.hasPaymentMutation ? "Idempotency key detected on payment call." : "No unguarded payment mutation detected.", apiRes.hasPaymentMutation ? "支付调用已携带幂等键。" : "未检出无幂等保护的扣款调用。");
+      }
+
+      if (apiRes.missingServerAuth) {
+        addCheck(3, "API-MISSING-AUTH", "API & Billing", "接口与支付回调", "Mutating Route Missing Verified Server Auth", "写操作路由缺失服务端身份校验", "FAIL", 8, apiRes.usesInsecureGetSession ? "Uses unverified auth.getSession() on server route — replace with verified supabase.auth.getUser()." : "Mutating POST/PUT/PATCH/DELETE handler lacks server-side auth.getUser() / session verification.", apiRes.usesInsecureGetSession ? "服务端误用未验签的 auth.getSession()，应改为 supabase.auth.getUser()。" : "写操作路由缺少服务端 auth.getUser() 鉴权守卫。");
+      } else {
+        addCheck(3, "API-MISSING-AUTH", "API & Billing", "接口与支付回调", "Server-Side Mutation Auth Guard", "服务端写路由鉴权守卫", "PASS", 0, "Verified server auth check present on mutating route.", "写操作路由具备服务端身份验证守卫。");
+      }
+    }
+
+    var totalScore = Math.max(0, Math.min(100, p1 + p2 + p3));
+    var grade = totalScore >= 85 ? "HARDENED" : (totalScore >= 55 ? "ATTENTION" : "CRITICAL");
+    var patchText = buildHardeningPatch(sqlRes, envRes, apiRes);
+    var elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+
+    lastAudit = {
+      totalScore: totalScore,
+      grade: grade,
+      pillars: [
+        { idx: 1, en: "Database & RLS", zh: "数据库与 RLS", score: p1, max: 40, descEn: sqlRes.provided ? (sqlRes.missingRlsTables.length ? (sqlRes.missingRlsTables.length + " table(s) missing RLS") : (sqlRes.tables.length + " table(s) RLS verified")) : "SQL not provided", descZh: sqlRes.provided ? (sqlRes.missingRlsTables.length ? (sqlRes.missingRlsTables.length + " 张表缺 RLS") : (sqlRes.tables.length + " 张表已核验 RLS")) : "未粘贴 SQL" },
+        { idx: 2, en: "Client Secrets", zh: "前端密钥边界", score: p2, max: 30, descEn: envRes.provided ? (envRes.exposedKeys.length ? (envRes.exposedKeys.length + " exposed secret pattern(s)") : "0 client key leaks") : "Config not provided", descZh: envRes.provided ? (envRes.exposedKeys.length ? (envRes.exposedKeys.length + " 处密钥暴露特征") : "前端密钥边界干净") : "未粘贴配置" },
+        { idx: 3, en: "API & Billing", zh: "接口与支付防线", score: p3, max: 30, descEn: apiRes.provided ? ((apiRes.missingWebhookSig || apiRes.missingServerAuth) ? "Webhook / auth guard gap" : "Sig + auth + idempotency OK") : "Route not provided", descZh: apiRes.provided ? ((apiRes.missingWebhookSig || apiRes.missingServerAuth) ? "存在验签或鉴权缺口" : "验签、幂等与鉴权完整") : "未粘贴路由" }
+      ],
+      checks: checks,
+      patchText: patchText,
+      elapsedMs: elapsedMs
+    };
+
+    renderAudit(lastAudit);
+  }
+
+  function renderAudit(a) {
+    var zh = getLang() === "zh";
+    resultsSection.hidden = false;
+    var failCount = a.checks.filter(function (c) { return c.status === "FAIL"; }).length;
+    resMeta.textContent = (zh ? "本地耗时 " : "Local scan ") + a.elapsedMs + "ms · " + failCount + (zh ? " 项高危失败 · 0 字节上传" : " failed rule(s) · 0 bytes uploaded");
+
+    var offset = RING_CIRC * (1 - a.totalScore / 100);
+    scoreRingArc.setAttribute("stroke-dashoffset", offset.toFixed(2));
+    scoreRingArc.style.stroke = a.totalScore >= 85 ? "var(--blue-tick)" : (a.totalScore >= 55 ? "var(--ink)" : "var(--accent)");
+    scoreRingText.textContent = String(a.totalScore);
+    scoreGradeLabel.className = "ring-grade " + (a.totalScore >= 85 ? "c-pass" : (a.totalScore >= 55 ? "c-warn" : "c-fail"));
+    scoreGradeLabel.textContent = a.grade === "HARDENED"
+      ? (zh ? "HARDENED · 静态防线通过" : "HARDENED · STATIC CHECKS PASS")
+      : (a.grade === "ATTENTION"
+        ? (zh ? "ATTENTION · 需补齐加固项" : "ATTENTION · HARDENING NEEDED")
+        : (zh ? "CRITICAL · 严禁直接上线" : "CRITICAL · DO NOT SHIP"));
+
+    var pCards = [];
+    for (var i = 0; i < a.pillars.length; i++) {
+      var p = a.pillars[i];
+      var pct = Math.round((p.score / p.max) * 100);
+      var isLow = pct < 65;
+      var scCls = pct >= 85 ? "c-pass" : (pct >= 65 ? "c-warn" : "c-fail");
+      pCards.push(
+        "<div class='pillar-card" + (isLow ? " focal" : "") + "'>" +
+        "<div class='pillar-head'><span class='pillar-name'>" + escapeHtml(zh ? p.zh : p.en) + "</span><span class='pillar-score " + scCls + "'>" + p.score + "/" + p.max + "</span></div>" +
+        "<div class='pillar-bar'><div class='pillar-bar-fill' style='width:" + pct + "%'></div></div>" +
+        "<div class='pillar-desc'>" + escapeHtml(zh ? p.descZh : p.descEn) + "</div>" +
+        "</div>"
+      );
+    }
+    pillarsGrid.innerHTML = pCards.join("");
+
+    var rows = [];
+    for (var j = 0; j < a.checks.length; j++) {
+      var c = a.checks[j];
+      var pCls = c.status === "PASS" ? "pill-pass" : (c.status === "WARN" ? "pill-warn" : "pill-fail");
+      var pTxt = c.status === "PASS" ? (zh ? "通过" : "PASS") : (c.status === "WARN" ? (zh ? "警示" : "WARN") : (zh ? "高危" : "FAIL"));
+      rows.push(
+        "<tr>" +
+        "<td><span class='rule-code'>" + escapeHtml(c.ruleId) + "</span><span class='rule-title'>" + escapeHtml(zh ? c.titleZh : c.titleEn) + "</span><span class='rule-pillar'>" + escapeHtml(zh ? c.pillarZh : c.pillarEn) + "</span></td>" +
+        "<td><span class='pill " + pCls + "'>" + pTxt + "</span></td>" +
+        "<td class='mono'>" + (c.delta > 0 ? ("-" + c.delta) : "0") + "</td>" +
+        "<td>" + escapeHtml(zh ? c.evZh : c.evEn) + "</td>" +
+        "</tr>"
+      );
+    }
+    checksTbody.innerHTML = rows.join("");
+
+    patchOutput.textContent = a.patchText;
+    telemetryLeft.textContent = (zh ? "扫描引擎：3 大安全维度 · " : "Engine: 3 security pillars · ") + a.checks.length + (zh ? " 项本地静态规则" : " deterministic static rules");
+    telemetryRight.textContent = zh ? "隐私状态：0 字节上传 · 命中密钥已自动脱敏" : "Privacy: 0 bytes uploaded · matched secrets auto-redacted";
+
+    var failedIds = a.checks.filter(function (c) { return c.status === "FAIL"; }).map(function (c) { return c.ruleId; });
+    notesField.value = "[RLS-CHECK-TOOL] Score: " + a.totalScore + "/100 (" + a.grade + ") | Failed Rules: " + (failedIds.length ? failedIds.join(", ") : "None");
+  }
+
+  function loadVulnerableSample() {
+    sqlInput.value = [
+      "CREATE TABLE public.profiles (",
+      "  id uuid PRIMARY KEY,",
+      "  email text NOT NULL,",
+      "  plan text DEFAULT 'free'",
+      ");",
+      "",
+      "CREATE TABLE public.orders (",
+      "  id uuid PRIMARY KEY,",
+      "  user_id uuid NOT NULL,",
+      "  amount_cents int NOT NULL",
+      ");",
+      "",
+      "CREATE POLICY \"allow_all_orders\" ON public.orders FOR ALL TO public USING (true) WITH CHECK (true);",
+      "GRANT ALL ON public.orders TO anon;",
+      "CREATE INDEX idx_orders_user_id ON public.orders (user_id);",
+      "CREATE VIEW public.revenue_summary AS SELECT user_id, sum(amount_cents) FROM public.orders GROUP BY user_id;",
+      "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO anon;"
+    ].join("\n");
+
+    envInput.value = [
+      "NEXT_PUBLIC_SUPABASE_URL=https://demo-app.supabase.co",
+      "NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiJ9.service_role_demo_placeholder",
+      "VITE_STRIPE_KEY=" + "sk_" + "live_demo_placeholder_01",
+      "NEXT_PUBLIC_OPENAI_KEY=" + "sk-" + "proj-demo_placeholder_02",
+      "productionBrowserSourceMaps: true",
+      "sendDefaultPii: true"
+    ].join("\n");
+
+    apiInput.value = [
+      "export async function POST(req: Request) {",
+      "  const body = await req.json();",
+      "  if (body.type === \"checkout.session.completed\") {",
+      "    await stripe.charges.create({ amount: 4900, currency: \"usd\" });",
+      "    await supabase.from(\"orders\").update({ paid: true }).eq(\"id\", body.orderId);",
+      "  }",
+      "  return Response.json({ ok: true });",
+      "}"
+    ].join("\n");
+
+    syncTabDots();
+    runSecurityAudit();
+  }
+
+  function loadHardenedSample() {
+    sqlInput.value = [
+      "CREATE TABLE public.orders (",
+      "  id uuid PRIMARY KEY,",
+      "  user_id uuid NOT NULL,",
+      "  amount_cents int NOT NULL",
+      ");",
+      "ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;",
+      "CREATE POLICY \"orders_owner_rw\" ON public.orders FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);",
+      "CREATE INDEX CONCURRENTLY idx_orders_user_id ON public.orders (user_id);",
+      "CREATE VIEW public.revenue_summary WITH (security_invoker = on) AS SELECT user_id, sum(amount_cents) FROM public.orders GROUP BY user_id;",
+      "ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon;"
+    ].join("\n");
+
+    envInput.value = [
+      "NEXT_PUBLIC_SUPABASE_URL=https://hardened-app.supabase.co",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY=public_anon_publishable_demo_token",
+      "SUPABASE_SERVICE_ROLE_KEY=server_only_env_var_placeholder",
+      "productionBrowserSourceMaps: false",
+      "sendDefaultPii: false"
+    ].join("\n");
+
+    apiInput.value = [
+      "export async function POST(req: Request) {",
+      "  const rawBody = await req.text();",
+      "  const sig = req.headers.get(\"stripe-signature\") || \"\";",
+      "  const event = stripe.webhooks.constructEvent(rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET!);",
+      "  const { data: { user }, error } = await supabase.auth.getUser();",
+      "  if (error || !user) return Response.json({ error: \"unauthorized\" }, { status: 401 });",
+      "  await stripe.checkout.sessions.create({ mode: \"payment\" }, { idempotencyKey: event.id });",
+      "  return Response.json({ ok: true });",
+      "}"
+    ].join("\n");
+
+    syncTabDots();
+    runSecurityAudit();
+  }
+
+  sampleFailBtn.addEventListener("click", loadVulnerableSample);
+  samplePassBtn.addEventListener("click", loadHardenedSample);
+  runAuditBtn.addEventListener("click", runSecurityAudit);
+
+  clearAllBtn.addEventListener("click", function () {
+    sqlInput.value = "";
+    envInput.value = "";
+    apiInput.value = "";
+    scanError.textContent = "";
+    resultsSection.hidden = true;
+    lastAudit = null;
+    syncTabDots();
+  });
+
+  copyPatchBtn.addEventListener("click", function () {
+    var zh = getLang() === "zh";
+    var text = patchOutput.textContent || "";
+    if (!text) return;
+    function done() {
+      copyPatchBtn.textContent = zh ? "已复制加固补丁 ✓" : "Hardening Patch Copied ✓";
+      setTimeout(function () {
+        copyPatchBtn.innerHTML = "<span data-en>Copy Hardening Patch</span><span data-zh>一键复制加固补丁</span>";
+      }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      done();
+    }
+  });
+
+  document.querySelectorAll("[data-pick-tier]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tierSelect.value = btn.getAttribute("data-pick-tier");
+      var sec = document.getElementById("intakeForm");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth" });
+      targetUrl.focus();
+    });
+  });
+
+  intakeForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var zh = getLang() === "zh";
+    var uVal = targetUrl.value.trim();
+    var cVal = contactEmail.value.trim();
+    if (!uVal || uVal.length < 4) {
+      statusMsg.textContent = zh ? "请填写有效的应用网址或仓库标识。" : "Please enter your app URL or repository reference.";
+      targetUrl.focus();
+      return;
+    }
+    if (!cVal || cVal.length < 3) {
+      statusMsg.textContent = zh ? "请填写工作邮箱或微信号。" : "Please enter a work email or WeChat ID.";
+      contactEmail.focus();
+      return;
+    }
+    if (!authConfirm.checked) {
+      statusMsg.textContent = zh ? "请先勾选确认您拥有合法授权且未粘贴明文生产密钥。" : "Please confirm authorization and that no plaintext secrets were pasted.";
+      authConfirm.focus();
+      return;
+    }
+    var submitBtn = intakeForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    statusMsg.textContent = zh ? "正在提交授权申请至 Past Light 边缘节点..." : "Submitting authorized request to Past Light Edge...";
+    var subject = (zh ? "[RLS安全体检转化] " : "[RLS-CHECK-TOOL] ") + uVal;
+    var bodyText = "Target: " + uVal + "\nContact: " + cVal + "\nTier: " + tierSelect.value + "\nSource: rls-check-tool\n\n" + notesField.value.trim();
+    var mailHref = "mailto:he2619522@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(bodyText);
+
+    fetch("https://api.pastlight.dev/v1/intake", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product: "ai-rescue",
+        source: "rls-check-tool",
+        authorized: true,
+        contact_email: cVal,
+        target_url: uVal,
+        lang: zh ? "zh" : "en",
+        tier: tierSelect.value,
+        notes: notesField.value.trim() || "[RLS-CHECK-TOOL]"
+      })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.d && res.d.ok) {
+          statusMsg.textContent = zh
+            ? "已入队（单号 #" + res.d.id.slice(0, 8) + "）。24 小时内联系 " + cVal + " 交付审计蓝图或启动 72h 加固。"
+            : "Queued (#" + res.d.id.slice(0, 8) + "). We will contact " + cVal + " within 24h for your blueprint or 72h rescue.";
+        } else {
+          statusMsg.textContent = zh ? "在线通道暂忙，正在切换邮件发送。" : "Direct intake busy — opening email fallback.";
+          window.location.href = mailHref;
+        }
+      })
+      .catch(function () {
+        statusMsg.textContent = zh ? "网络波动，正在唤起邮件客户端发送至 he2619522@gmail.com。" : "Network fallback — opening email client for he2619522@gmail.com.";
+        window.location.href = mailHref;
+      })
+      .finally(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
+  });
+
+  syncTabDots();
+  syncLangUI();
+})();
+</script>
+</body>
+</html>
