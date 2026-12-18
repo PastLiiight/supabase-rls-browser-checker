@@ -1053,8 +1053,8 @@
 
       <section class="sheet" id="rescue-intake">
         <div class="sheet-head">
-          <h2 data-en>2. Launching Soon? Book a $390 Blueprint or $1,500–$2,900 72h Production Rescue</h2>
-          <h2 data-zh>2. 即将上线？预订 $390 深度审计蓝图或 $1,500–$2,900 72 小时生产加固救急</h2>
+          <h2 data-en>2. Launching Soon? Book a $390 Blueprint or $1,800–$3,500 72h Production Rescue</h2>
+          <h2 data-zh>2. 即将上线？预订 $390 深度审计蓝图或 $1,800–$3,500 72 小时生产加固救急</h2>
           <span class="meta" data-en>Lovable · Cursor · Bolt · Next.js + Supabase + Stripe · Diff-verified PR</span>
           <span class="meta" data-zh>专治 AI 建站上线前安全硬伤 · 逐行可查 PR + 复测清零</span>
         </div>
@@ -1100,8 +1100,8 @@
             <div>
               <div class="cta-tier-name" data-en>72h Production Hardening Rescue · Flagship</div>
               <div class="cta-tier-name" data-zh>72 小时生产级加固救急包干 · 主力推荐</div>
-              <div class="cta-tier-price" data-en>$1,500–$2,900 · fixed PR</div>
-              <div class="cta-tier-price" data-zh>¥10,800–¥19,800 · 一口价</div>
+              <div class="cta-tier-price" data-en>$1,800–$3,500 · fixed PR</div>
+              <div class="cta-tier-price" data-zh>¥12,800+ · 一口价</div>
               <div class="cta-tier-desc" data-en>End-to-end RLS migrations + User A/B JWT tests, raw-body HMAC webhooks + idempotency, rate limits, and clean reviewable PR.</div>
               <div class="cta-tier-desc" data-zh>端到端交付 RLS 迁移＋跨用户 JWT 实测、原始体支付验签＋幂等锁、限流与可审 PR，复测 0 高危收工。</div>
             </div>
@@ -1124,7 +1124,7 @@
               <label for="tierSelect"><span data-en>Service Tier</span><span data-zh>意向服务档位</span></label>
               <select id="tierSelect">
                 <option value="audit-blueprint" selected>Deep Repo Audit &amp; SQL Fix Blueprint ($390 / ¥2,499)</option>
-                <option value="hardening-rescue">72h Production Hardening Rescue ($1,500–$2,900 / ¥10,800+)</option>
+                <option value="hardening-rescue">72h Production Hardening Rescue ($1,800–$3,500 / ¥12,800+)</option>
                 <option value="free-teardown">Free 1-Page Public Teardown PDF ($0 · 24h)</option>
               </select>
             </div>
@@ -1169,7 +1169,7 @@
         <span class="nav-notch" aria-hidden="true"></span>
         <a href="https://pastlight.dev/privacy.html">Privacy</a>
         <span class="nav-notch" aria-hidden="true"></span>
-        <a href="mailto:he2619522@gmail.com">he2619522@gmail.com</a>
+        <a href="mailto:hello@pastlight.dev">hello@pastlight.dev</a>
       </span>
     </footer>
   </div>
@@ -1222,8 +1222,8 @@
       zh: "全仓深度审计与 SQL 修复蓝图（¥2,499 / $390）"
     },
     "hardening-rescue": {
-      en: "72h Production Hardening Rescue ($1,500–$2,900 / ¥10,800+)",
-      zh: "72 小时生产级加固救急包干（¥10,800 起 / $1,500–$2,900）"
+      en: "72h Production Hardening Rescue ($1,800–$3,500 / ¥12,800+)",
+      zh: "72 小时生产级加固救急包干（¥12,800 起 / $1,800–$3,500）"
     },
     "free-teardown": {
       en: "Free 1-Page Public Teardown PDF ($0 · 24h)",
@@ -1352,6 +1352,73 @@
     return cleaned;
   }
 
+  function stripSqlComments(src) {
+    var out = [];
+    var i = 0;
+    var n = src.length;
+    while (i < n) {
+      var ch = src.charAt(i);
+      var nxt = i + 1 < n ? src.charAt(i + 1) : "";
+      if (ch === "'" || ch === "\"") {
+        var q = ch;
+        out.push(q);
+        i += 1;
+        while (i < n) {
+          var c = src.charAt(i);
+          out.push(c);
+          i += 1;
+          if (c === q) {
+            if (i < n && src.charAt(i) === q) {
+              out.push(q);
+              i += 1;
+            } else {
+              break;
+            }
+          }
+        }
+        continue;
+      }
+      if (ch === "$") {
+        var tagM = src.slice(i).match(/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/);
+        if (tagM) {
+          var tag = tagM[0];
+          var endPos = src.indexOf(tag, i + tag.length);
+          if (endPos >= 0) {
+            out.push(src.slice(i, endPos + tag.length));
+            i = endPos + tag.length;
+            continue;
+          }
+        }
+      }
+      if (ch === "-" && nxt === "-") {
+        i += 2;
+        while (i < n && src.charAt(i) !== "\n") i += 1;
+        continue;
+      }
+      if (ch === "/" && nxt === "*") {
+        var depth = 1;
+        i += 2;
+        while (i < n && depth > 0) {
+          if (src.charAt(i) === "/" && i + 1 < n && src.charAt(i + 1) === "*") {
+            depth += 1;
+            i += 2;
+          } else if (src.charAt(i) === "*" && i + 1 < n && src.charAt(i + 1) === "/") {
+            depth -= 1;
+            i += 2;
+          } else {
+            if (src.charAt(i) === "\n") out.push("\n");
+            i += 1;
+          }
+        }
+        out.push(" ");
+        continue;
+      }
+      out.push(ch);
+      i += 1;
+    }
+    return out.join("");
+  }
+
   function analyzeSqlSchema(raw) {
     var trimmed = raw.trim();
     var res = {
@@ -1366,29 +1433,30 @@
     };
     if (!trimmed) return res;
 
+    var cleaned = stripSqlComments(trimmed);
     var createdSet = {};
     var createTblRe = /CREATE\s+(?:UNLOGGED\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/gi;
     var m;
-    while ((m = createTblRe.exec(trimmed)) !== null) {
+    while ((m = createTblRe.exec(cleaned)) !== null) {
       var tn = normTableName(m[1]);
       if (tn && tn.indexOf("public.") === 0) createdSet[tn] = true;
     }
 
     var drizzleRe = /pgTable\s*\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`]/g;
-    while ((m = drizzleRe.exec(trimmed)) !== null) {
+    while ((m = drizzleRe.exec(cleaned)) !== null) {
       var dtn = normTableName(m[1]);
       if (dtn) createdSet[dtn] = true;
     }
 
     var rlsEnabledSet = {};
     var enableRlsRe = /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY/gi;
-    while ((m = enableRlsRe.exec(trimmed)) !== null) {
+    while ((m = enableRlsRe.exec(cleaned)) !== null) {
       rlsEnabledSet[normTableName(m[1])] = true;
     }
 
-    if (/\.enableRLS\s*\(\s*\)/.test(trimmed)) {
+    if (/\.enableRLS\s*\(\s*\)/.test(cleaned)) {
       var drEnableRe = /pgTable\s*\(\s*["'`]([A-Za-z_][A-Za-z0-9_]*)["'`][\s\S]{0,800}?\.enableRLS\s*\(\s*\)/g;
-      while ((m = drEnableRe.exec(trimmed)) !== null) {
+      while ((m = drEnableRe.exec(cleaned)) !== null) {
         rlsEnabledSet[normTableName(m[1])] = true;
       }
     }
@@ -1400,8 +1468,8 @@
       }
     }
 
-    var policyRe = /CREATE\s+POLICY\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_][A-Za-z0-9_]*))[\s\S]{0,500}?(?:;|$)/gi;
-    while ((m = policyRe.exec(trimmed)) !== null) {
+    var policyRe = /CREATE\s+POLICY\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_][A-Za-z0-9_]*))[^;]{0,2000}(?:;|$)/gi;
+    while ((m = policyRe.exec(cleaned)) !== null) {
       var block = m[0];
       var pName = m[1] || m[2] || m[3] || "unnamed_policy";
       if (/(?:USING|WITH\s+CHECK)\s*\(\s*true\s*\)/i.test(block)) {
@@ -1413,33 +1481,36 @@
       }
     }
 
-    var grantRe = /GRANT\s+(?:ALL(?:\s+PRIVILEGES)?|INSERT|UPDATE|DELETE|TRUNCATE)[\s\S]{0,180}?\bTO\s+(?:"?anon"?\b|"?public"?\b)/gi;
-    while ((m = grantRe.exec(trimmed)) !== null) {
+    var grantRe = /GRANT\s+(?:ALL(?:\s+PRIVILEGES)?|INSERT|UPDATE|DELETE|TRUNCATE)[^;]{0,400}\bTO\s+(?:"?anon"?\b|"?public"?\b)/gi;
+    while ((m = grantRe.exec(cleaned)) !== null) {
       res.anonGrants.push(m[0].replace(/\s+/g, " ").trim().slice(0, 76));
     }
 
-    var idxRe = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)(?:IF\s+NOT\s+EXISTS\s+)?("?[A-Za-z_][A-Za-z0-9_]*"?)\s+ON\s+((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/gi;
-    while ((m = idxRe.exec(trimmed)) !== null) {
+    var idxRe = /CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)(?:IF\s+NOT\s+EXISTS\s+)?("?[A-Za-z_][A-Za-z0-9_]*"?)\s+ON\s+(?:ONLY\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)/gi;
+    while ((m = idxRe.exec(cleaned)) !== null) {
       res.lockingIndexes.push({
         indexName: m[1].replace(/["`]/g, ""),
         tableName: normTableName(m[2])
       });
     }
 
+    var invokerViews = {};
+    var alterViewRe = /ALTER\s+VIEW\s+(?:IF\s+EXISTS\s+)?((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)\s+SET\s*\([^)]*security_invoker\s*=\s*(?:on|true|1)/gi;
+    while ((m = alterViewRe.exec(cleaned)) !== null) {
+      invokerViews[normTableName(m[1])] = true;
+    }
+
     var viewRe = /CREATE\s+(?:OR\s+REPLACE\s+)?VIEW\s+((?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?[A-Za-z_][A-Za-z0-9_]*"?)([\s\S]{0,240}?)\bAS\b/gi;
-    while ((m = viewRe.exec(trimmed)) !== null) {
+    while ((m = viewRe.exec(cleaned)) !== null) {
       var vName = normTableName(m[1]);
       var vOpts = m[2] || "";
-      if (!/security_invoker\s*=\s*(?:on|true|1)/i.test(vOpts)) {
-        var alterViewRe = new RegExp("ALTER\\s+VIEW\\s+" + vName.replace(".", "\\.") + "\\s+SET\\s*\\([^)]*security_invoker\\s*=\\s*(?:on|true|1)", "i");
-        if (!alterViewRe.test(trimmed)) {
-          res.unsafeViews.push(vName);
-        }
+      if (!/security_invoker\s*=\s*(?:on|true|1)/i.test(vOpts) && !invokerViews[vName]) {
+        res.unsafeViews.push(vName);
       }
     }
 
-    var defPrivRe = /ALTER\s+DEFAULT\s+PRIVILEGES\b([\s\S]{0,240}?)(?:;|$)/gi;
-    while ((m = defPrivRe.exec(trimmed)) !== null) {
+    var defPrivRe = /ALTER\s+DEFAULT\s+PRIVILEGES\b([^;]{0,400})(?:;|$)/gi;
+    while ((m = defPrivRe.exec(cleaned)) !== null) {
       if (!/\bFOR\s+(?:ROLE|USER)\b/i.test(m[1])) {
         res.unsafeDefaultPrivs += 1;
       }
@@ -1470,7 +1541,8 @@
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i].trim();
       if (!ln) continue;
-      var envAssign = ln.match(/^\s*(?:export\s+)?((?:NEXT_PUBLIC_|VITE_|REACT_APP_)[A-Za-z0-9_]+)\s*[:=]\s*(.+)$/);
+      var isCommentLine = ln.charAt(0) === "#" || ln.indexOf("//") === 0;
+      var envAssign = !isCommentLine ? ln.match(/^\s*(?:export\s+)?((?:NEXT_PUBLIC_|VITE_|REACT_APP_)[A-Za-z0-9_]+)\s*[:=]\s*(.+)$/) : null;
       if (envAssign) {
         var kName = envAssign[1];
         var vPart = envAssign[2];
@@ -1483,7 +1555,7 @@
         if (/(?:sk_live_[A-Za-z0-9_-]{6,})/.test(ln)) recordKey("sk_live_***REDACTED***");
         if (/(?:sk-proj-[A-Za-z0-9_-]{6,})/.test(ln)) recordKey("sk-proj-***REDACTED***");
         if (/(?:AIza[0-9A-Za-z_-]{12,})/.test(ln)) recordKey("AIza***REDACTED***");
-        if (/SUPABASE_SERVICE_ROLE_KEY/i.test(ln) && /(?:NEXT_PUBLIC_|VITE_|window\.|client|browser|publicRuntimeConfig)/i.test(ln)) {
+        if (!isCommentLine && /SUPABASE_SERVICE_ROLE_KEY/i.test(ln) && /(?:NEXT_PUBLIC_|VITE_|window\.|client|browser|publicRuntimeConfig)/i.test(ln)) {
           recordKey("SUPABASE_SERVICE_ROLE_KEY in client bundle (***REDACTED***)");
         }
       }
@@ -1614,6 +1686,8 @@
     var eRaw = envInput.value;
     var aRaw = apiInput.value;
     if (!sRaw.trim() && !eRaw.trim() && !aRaw.trim()) {
+      lastAudit = null;
+      resultsSection.hidden = true;
       scanError.textContent = getLang() === "zh"
         ? "请先在任意标签页粘贴 SQL / 配置 / 路由代码，或点击上方“一键试跑”样例。"
         : "Paste SQL migrations, client config/.env, or API route code first — or load a 1-click sample above.";
@@ -1960,7 +2034,7 @@
     statusMsg.textContent = zh ? "正在提交授权申请至 Past Light 边缘节点..." : "Submitting authorized request to Past Light Edge...";
     var subject = (zh ? "[RLS安全体检转化] " : "[RLS-CHECK-TOOL] ") + uVal;
     var bodyText = "Target: " + uVal + "\nContact: " + cVal + "\nTier: " + tierSelect.value + "\nSource: rls-check-tool\n\n" + notesField.value.trim();
-    var mailHref = "mailto:he2619522@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(bodyText);
+    var mailHref = "mailto:hello@pastlight.dev?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(bodyText);
 
     fetch("https://api.pastlight.dev/v1/intake", {
       method: "POST",
@@ -1988,7 +2062,7 @@
         }
       })
       .catch(function () {
-        statusMsg.textContent = zh ? "网络波动，正在唤起邮件客户端发送至 he2619522@gmail.com。" : "Network fallback — opening email client for he2619522@gmail.com.";
+        statusMsg.textContent = zh ? "网络波动，正在唤起邮件客户端发送至 hello@pastlight.dev。" : "Network fallback — opening email client for hello@pastlight.dev.";
         window.location.href = mailHref;
       })
       .finally(function () {
